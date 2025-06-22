@@ -1,0 +1,14 @@
+{
+  "name": "project4",
+  "version": "1.0.0",
+  "description": "CS50 Web Project 4",
+  "main": "index.js",
+  "scripts": {
+    "sass": "sass --watch --no-source-map network/static/network:network/static/network"
+  },
+  "author": "Darrell",
+  "license": "ISC",
+  "dependencies": {
+    "sass": "^1.89.2"
+  }
+}
