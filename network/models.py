@@ -18,11 +18,13 @@ class Post(models.Model):
     body = models.TextField(max_length=280)
     timestamp = models.DateTimeField(auto_now_add=True)
     likes = models.ManyToManyField("User", blank=True, related_name="liked_posts")
+    edited = models.BooleanField(default=False)
 
     def serialize(self):
         return {
             "id": self.id,
             "poster": self.poster,
             "timestamp": self.timestamp.strftime("%b %-d '%y, %-I:%M %p"),
-            "likes": [user.username for user in self.likes.all()]
+            "likes": [user.username for user in self.likes.all()],
+            "edited": self.edited
         }

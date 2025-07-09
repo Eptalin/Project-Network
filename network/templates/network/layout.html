@@ -3,47 +3,65 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}Social Network{% endblock %}</title>
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+
         <link href="{% static 'network/styles.css' %}" rel="stylesheet">
+        <script src="{% static 'network/menu.js' %}" defer></script>
+        <script src="{% static 'network/pages.js' %}" defer></script>
     </head>
     <body>
-
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a class="navbar-brand" href="#">Network</a>
-          
-            <div>
-              <ul class="navbar-nav mr-auto">
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="#"><strong>{{ user.username }}</strong></a>
-                    </li>
-                {% endif %}
-                <li class="nav-item">
-                  <a class="nav-link" href="{% url 'index' %}">All Posts</a>
-                </li>
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Following</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
-                    </li>
-                {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Log In</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'register' %}">Register</a>
-                    </li>
-                {% endif %}
-              </ul>
+        <header>
+            <div class="topbar">
+                <div class="brand">
+                    <a class="" href="{% url 'index' %}"><img class="logo" src="{% static 'network/logo.svg'%}" alt="Network"></a>
+                </div>
+                <div class="bar-content">
+                    <h1>Network</h2>
+                    <h3 id="title"></h3>
+                    <div class="menu-btn">
+                        <div class="btn-line"></div>
+                        <div class="btn-line"></div>
+                        <div class="btn-line"></div>
+                    </div>
+                </div>
             </div>
-          </nav>
+            <nav class="sidebar">
+                <div>
+                    <ul class="nav-list">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <button class="btn btn-link nav-link" id="profile"><strong>{{ user.username }}</strong></button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-link nav-link" id="posts"">All Posts</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-link nav-link" id="following" href="">Following</button>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
+                        </li>
+                    {% else %}
+                       <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}" id="posts"">All Posts</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Log In</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                    </ul>
+                </div>
+            </nav>
+        </header>        
         
-        <div class="body">
+        <main class="body">
             {% block body %}
             {% endblock %}
-        </div>
+        </main>
     </body>
 </html>

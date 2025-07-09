@@ -1,3 +1,68 @@
+$primary-color: #FA91CC;
+$secondary-color: #FFCD54;
+$tertiary-color: #856583;
+
+$header-height: 135px; 
+$header-height-sm: 100px; 
+$main-margin: 30px;
+
+@import 'menu';
+
+
+* {
+    font-family: sans-serif;
+    margin: 0;
+}
+
+// Remove styling from links and buttons
+a, button {
+    all: unset;
+    cursor: pointer;
+}
+
+// HEADER
+.topbar {
+    height: $header-height;
+    background: white;
+    display: flex;
+    align-items: center;
+}
+
+.bar-content {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100vw - $header-height);
+    margin: 0 $main-margin;
+    align-items: center;
+}
+
+// HEADER - Logo
+.brand {
+    height: 100%;
+    min-width: $header-height;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: $primary-color;
+}
+.logo {
+    max-height: 70px;
+}
+
+
+
+
+
 h1 {
     color: black;
 }
+
+
+// MAIN - Feed
+main {
+    padding-left: $header-height;
+    height: calc(100vh - $header-height);
+    background: #f7f5fa;
+}
+
+@import 'mobile';
