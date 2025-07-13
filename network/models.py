@@ -4,6 +4,7 @@ from django.db import models
 
 class User(AbstractUser):
     following = models.ManyToManyField("User", blank=True, related_name="followers")
+    display_name = models.CharField(max_length=30, blank=True)
 
     def serialize(self):
         return {
@@ -24,7 +25,7 @@ class Post(models.Model):
         return {
             "id": self.id,
             "poster": self.poster,
-            "timestamp": self.timestamp.strftime("%b %-d '%y, %-I:%M %p"),
+            "timestamp": self.timestamp.strftime("%-d %b '%y, %H:%M"),
             "likes": [user.username for user in self.likes.all()],
             "edited": self.edited
         }

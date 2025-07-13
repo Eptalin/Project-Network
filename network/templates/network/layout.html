@@ -7,6 +7,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}Social Network{% endblock %}</title>
 
+        <!-- Fonts are Awesome Icons -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
+
         <link href="{% static 'network/styles.css' %}" rel="stylesheet">
         <script src="{% static 'network/menu.js' %}" defer></script>
         <script src="{% static 'network/pages.js' %}" defer></script>
@@ -32,7 +35,7 @@
                     <ul class="nav-list">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <button class="btn btn-link nav-link" id="profile"><strong>{{ user.username }}</strong></button>
+                            <button class="btn btn-link nav-link" id="profile" data-name="{{ user.display_name|default:user.username }}"><strong>Profile</strong></button>
                         </li>
                         <li class="nav-item">
                             <button class="btn btn-link nav-link" id="posts"">All Posts</button>

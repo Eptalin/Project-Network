@@ -1,31 +1,5 @@
 // Desktops & Laptops
 @media screen and (max-width: 1170px) {
-    .menu-btn {
-        cursor: pointer;
-        .btn-line {
-            background: black;
-        }
-    }
-    
-    .sidebar {
-        top: $header-height;
-        width: 100vw;
-        z-index: 2;
-        opacity: .8;
-        visibility: hidden;
-        transform: translate3d(100%, 0, 0);
-        transition: ease-out 0.3s;
-
-        &.show {
-            visibility: visible;
-            transform: translate3d(0, 0, 0);
-        }
-    }
-}
-
-
-// Smartphones
-@media screen and (max-width: 500px) {
     .topbar {
         height: $header-height-sm;
     }
@@ -36,17 +10,54 @@
 
     .bar-content {
         width: calc(100vw - $header-height-sm);
+    }
+    
+    .menu-btn {
+        cursor: pointer;
+        .btn-line {
+            background: black;
+        }
+    }
+    
+    .sidebar {
+        top: $header-height-sm;
+        height: calc(100vh - $header-height-sm);
+        width: 100vw;
+        z-index: 2;
+        opacity: .95;
+        visibility: hidden;
+        transform: translate3d(100%, 0, 0);
+        transition: ease-out 0.3s;
+
+        &.show {
+            visibility: visible;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    .nav-link {
+        font-size: 1.5rem;
+    }
+
+    main {
+        padding: 30px;
+        padding-top: calc($header-height-sm + 30px);
+    }
+}
+
+
+// Smartphones
+@media screen and (max-width: 500px) {
+
+    .bar-content {
         h1 {
             display: none;
         }
     }
 
-    .sidebar {
-        top: $header-height-sm;
-        height: calc(100vh - $header-height-sm);
-    }
-
     main {
-    height: calc(100vh - $header-height-sm);
+    min-height: calc(100vh - $header-height-sm);
+    padding: 1rem;
+    padding-top: calc($header-height-sm + 1rem);
     }
 }
