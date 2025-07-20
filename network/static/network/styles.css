@@ -106,7 +106,7 @@ main {
   padding: 30px;
   padding-top: 165px;
   padding-left: 165px;
-  min-height: calc(100vh - 135px);
+  min-height: 100vh;
   height: 100%;
   background: #f7f5fa;
 }
@@ -125,6 +125,9 @@ main {
   border: solid 1px #dbdbdb;
   width: 100%;
 }
+.item:focus-within {
+  outline: auto;
+}
 
 .head {
   display: flex;
@@ -132,6 +135,12 @@ main {
   background: rgb(255, 212.4561403509, 109.5);
   border-radius: 5px 5px 0 0;
   padding: 20px;
+}
+.head.editing {
+  background: #FA91CC;
+}
+.head.editing .name {
+  display: none;
 }
 
 .timestamp {
@@ -151,6 +160,7 @@ main {
   width: 100%;
   border: none;
   resize: none;
+  line-height: 1.5;
 }
 .desc textarea:focus {
   border: none;
@@ -175,14 +185,24 @@ main {
   font-weight: 600;
   text-align: center;
 }
+.engagement.editing {
+  color: white;
+  background-color: rgb(252.2173913043, 193.7826086957, 226.6173913043);
+}
+.engagement.editing .card-btn.orig {
+  display: none;
+}
 
-.follow, .like {
+.card-btn {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 50%;
   padding: 10px;
   font-weight: 600;
+}
+.card-btn.follow {
+  width: 100%;
 }
 
 @media screen and (max-width: 1170px) {

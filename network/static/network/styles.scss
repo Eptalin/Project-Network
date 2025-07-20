@@ -22,6 +22,7 @@ a, button {
     cursor: pointer;
 }
 
+
 // HEADER
 .topbar {
     position: fixed;
@@ -62,7 +63,7 @@ main {
     padding: 30px;
     padding-top: calc($header-height + 30px);
     padding-left: calc($header-height + 30px);
-    min-height: calc(100vh - $header-height);
+    min-height: 100vh;
     height: 100%;
     background: #f7f5fa;
 }
@@ -81,6 +82,10 @@ main {
     border-radius: 5px;
     border: solid 1px $border-color;
     width: 100%;
+
+    &:focus-within {
+        outline: auto;
+    }
 }
 
 .head {
@@ -89,6 +94,13 @@ main {
     background: lighten($secondary-color, 5);
     border-radius: 5px 5px 0 0;
     padding: 20px;
+
+    &.editing {
+        background: $primary-color;
+        .name {
+            display: none;
+        }
+    }
 }
 
 .timestamp {
@@ -107,6 +119,7 @@ main {
         width: 100%;
         border: none;
         resize: none;
+        line-height: 1.5;
 
         &:focus {
             border: none;
@@ -132,16 +145,28 @@ main {
         font-weight: 600;
         text-align: center;
     }
+    &.editing {
+        color: white;
+        background-color: lighten($primary-color,10);
+        .card-btn.orig {
+            display: none;
+        }
+    }
 }
 
-.follow, .like {
+.card-btn {
     display: flex;
     justify-content: center;
     align-items: center;
     width: 50%;
     padding: 10px;
     font-weight: 600;
+    
+    &.follow {
+        width: 100%;
+    }
 }
 
-// Media Queries
+    
+    // Media Queries
 @import 'mobile';

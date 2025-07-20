@@ -2,7 +2,131 @@
 
 {% block body %}
     
-<div id="profile-view">
+<div class="grid" id="profile-view">
+    <!-- Profile Card -->
+    <div class="item">
+        <div class="content">
+            <div class="head editing">
+                <h3>Profile</h3>
+                <div class="timestamp"><p>Joined: 10 Jul '25</p></div>
+            </div>
+            <div class="desc">
+                <h4>About:</h4>
+                <p> Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; In ac dui quis mi consectetuer lacinia. Nam pretium turpis et arcu.<br>Duis arcu tortor, suscipit eget, imperdiet nec, imperdiet iaculis, ipsum. Sed aliquam ultrices mauris. Integer ante arcu, accumsan a, consectetuer eget, posuere ut, mauris. Praesent adipiscing. Phasellus ullamcorper ipsum rutrum nunc. Nunc nonummy metus. Vestibulum volutpat pretium libero. Cras id dui. Aenean ut </p>
+            </div>
+            <div class="engagement editing">
+                <div class="card-btn follow">
+                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sample Card 1 -->
+    <div class="item">
+        <div class="content">
+            <div class="head">
+                <h3 class="name">Erika Mustermann</h3>
+                <div class="timestamp"><p>7 Jul '25, 15:00</p></div>
+            </div>
+            <div class="desc">
+                <p> Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet.</p>
+            </div>
+            <div class="engagement">
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
+                </div>
+                <div class="card-btn orig">
+                    <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Card 2 -->
+    <div class="item">
+        <div class="content">
+            <div class="head">
+                <h3 class="name">Erika Mustermann</h3>
+                <div class="timestamp"><p>3 Jul '25, 15:00</p></div>
+            </div>
+            <div class="desc">
+                <p> Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.</p>
+            </div>
+            <div class="engagement">
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
+                </div>
+                <div class="card-btn orig">
+                    <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Card 3 -->
+    <div class="item">
+        <div class="content">
+            <div class="head">
+                <h3 class="name">Erika Mustermann</h3>
+                <div class="timestamp"><p>9 Jul '25, 15:00</p></div>
+            </div>
+            <div class="desc">
+                <p>Minima architecto, cupiditate animi, atque, porro enim provident ratione blanditiis sint deleniti nemo delectus suscipit quo ea mollitia nisi voluptates aliquid possimus tenetur fugit. Autem alias laudantium asperiores commodi deserunt.</p>
+            </div>
+            <div class="engagement">
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
+                </div>
+                <div class="card-btn orig">
+                    <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Card 4 -->
+    <div class="item">
+        <div class="content">
+            <div class="head">
+                <h3 class="name">Erika Mustermann</h3>
+                <div class="timestamp"><p>5 Jul '25, 15:00</p></div>
+            </div>
+            <div class="desc">
+                <p>  Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. <br>In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus.</p>
+            </div>
+            <div class="engagement">
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
+                </div>
+                <div class="card-btn orig">
+                    <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Card 5 -->
+    <div class="item">
+        <div class="content">
+            <div class="head">
+                <h3 class="name">Erika Mustermann</h3>
+                <div class="timestamp"><p>2 Jul '25, 15:00</p></div>
+            </div>
+            <div class="desc">
+                <p>  Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.<br>Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet.<br>Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus.</p>
+            </div>
+            <div class="engagement">
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
+                </div>
+                <div class="card-btn orig">
+                    <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <div class="grid" id="posts-view">
@@ -22,18 +146,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>John Doe</h3>
+                <h3 class="name">John Doe</h3>
                 <div class="timestamp"><p>10 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. At eligendi sequi, ipsum fugit consequatur ut! Sapiente quod iusto reiciendis, commodi iste cumque consequuntur vero laboriosam iure adipisci fugit maxime nemo.<br>
-                Minima architecto, cupiditate animi, atque, porro enim provident ratione blanditiis sint deleniti nemo delectus suscipit quo ea mollitia nisi voluptates aliquid possimus tenetur fugit. Autem alias laudantium asperiores commodi deserunt.</p>
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. At eligendi sequi, ipsum fugit consequatur ut! Sapiente quod iusto reiciendis, commodi iste cumque consequuntur vero laboriosam iure adipisci fugit maxime nemo.<br>Minima architecto, cupiditate animi, atque, porro enim provident ratione blanditiis sint deleniti nemo delectus suscipit quo ea mollitia nisi voluptates aliquid possimus tenetur fugit. Autem alias laudantium asperiores commodi deserunt.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -44,17 +167,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Taro Yamada</h3>
+                <h3 class="name">Taro Yamada</h3>
                 <div class="timestamp"><p>9 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
                 <p>Minima architecto, cupiditate animi, atque, porro enim provident ratione blanditiis sint deleniti nemo delectus suscipit quo ea mollitia nisi voluptates aliquid possimus tenetur fugit. Autem alias laudantium asperiores commodi deserunt.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -65,18 +188,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Alice Brown</h3>
+                <h3 class="name">Alice Brown</h3>
                 <div class="timestamp"><p>8 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
-                <p> Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien.<br>
-                Vestibulum purus quam, scelerisque ut, mollis sed, nonummy id, metus. Nullam accumsan lorem in dui. Cras ultricies mi eu turpis hendrerit fringilla.</p>
+                <p> Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien.<br>Vestibulum purus quam, scelerisque ut, mollis sed, nonummy id, metus. Nullam accumsan lorem in dui. Cras ultricies mi eu turpis hendrerit fringilla.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -87,17 +209,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Erika Mustermann</h3>
+                <h3 class="name">Erika Mustermann</h3>
                 <div class="timestamp"><p>7 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
                 <p> Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -108,17 +230,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Li Si</h3>
+                <h3 class="name">Li Si</h3>
                 <div class="timestamp"><p>6 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
                 <p> Duis arcu tortor, suscipit eget, imperdiet nec, imperdiet iaculis, ipsum. Sed aliquam ultrices mauris. Integer ante arcu, accumsan a, consectetuer eget, posuere ut, mauris. Praesent adipiscing. Phasellus ullamcorper ipsum rutrum nunc. Nunc nonummy metus. Vestibulum volutpat pretium libero. Cras id dui. </p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -129,18 +251,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Amit Sharma</h3>
+                <h3 class="name">Amit Sharma</h3>
                 <div class="timestamp"><p>5 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
-                <p>  Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. <br>
-                In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus.</p>
+                <p>  Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. <br>In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -151,18 +272,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Jean Dupont</h3>
+                <h3 class="name">Jean Dupont</h3>
                 <div class="timestamp"><p>4 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
-                <p>  Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus.<br>
-                Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem.</p>
+                <p>  Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus.<br>Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -173,17 +293,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Kim Cheol-su</h3>
+                <h3 class="name">Kim Cheol-su</h3>
                 <div class="timestamp"><p>3 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
                 <p> Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -194,19 +314,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Hanako Sato</h3>
+                <h3 class="name">Hanako Sato</h3>
                 <div class="timestamp"><p>2 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
-                <p>  Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.<br>
-                Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet.<br>
-                Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus.</p>
+                <p>  Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.<br>Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet.<br>Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
@@ -217,17 +335,17 @@
     <div class="item">
         <div class="content">
             <div class="head">
-                <h3>Jane Smith</h3>
+                <h3 class="name">Jane Smith</h3>
                 <div class="timestamp"><p>1 Jul '25, 15:00</p></div>
             </div>
             <div class="desc">
                 <p> Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien.</p>
             </div>
             <div class="engagement">
-                <div class="follow">
-                    <p><i class="fa fa-check-circle"></i> Follow</p>
+                <div class="card-btn orig edit">
+                    <p>Edit</p>
                 </div>
-                <div class="like">
+                <div class="card-btn orig">
                     <p><i class="fa fa-heart-o"></i> Like ( 0 )</p>
                 </div>
             </div>
