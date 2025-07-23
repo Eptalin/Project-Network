@@ -56,7 +56,7 @@
     }
 
     main {
-    min-height: calc(100vh - $header-height-sm);
+    min-height: 100vh;
     padding: 1rem;
     padding-top: calc($header-height-sm + 1rem);
     }

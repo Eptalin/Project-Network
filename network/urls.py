@@ -1,5 +1,5 @@
 
-from django.urls import path, re_path
+from django.urls import path
 
 from . import views
 
@@ -12,8 +12,5 @@ urlpatterns = [
     # API Routes
     path("posts", views.post, name="post"),
     path("posts/<str:feed>", views.feed, name="feed"),
-    path("profile", views.profile, name="profile"),
-
-    # Catch-all Route (to prevent issues when users copy & paste from the History API)
-    re_path(r'^.*$', views.index)
+    path("profile/<str:username>", views.profile, name="profile"),
 ]

@@ -103,9 +103,9 @@ a, button {
 }
 
 main {
-  padding: 30px;
-  padding-top: 165px;
-  padding-left: 165px;
+  padding: 40px;
+  padding-top: 175px;
+  padding-left: 175px;
   min-height: 100vh;
   height: 100%;
   background: #f7f5fa;
@@ -113,7 +113,7 @@ main {
 
 .grid {
   display: grid;
-  gap: 30px;
+  gap: 40px;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   grid-auto-rows: 1px;
 }
@@ -132,12 +132,14 @@ main {
 .head {
   display: flex;
   justify-content: space-between;
-  background: rgb(255, 212.4561403509, 109.5);
+  background: rgb(255, 219.9122807018, 135);
+  border-bottom: solid 3px #FFCD54;
   border-radius: 5px 5px 0 0;
   padding: 20px;
 }
 .head.editing {
   background: #FA91CC;
+  border-bottom: solid 3px rgb(251.1086956522, 169.3913043478, 215.3086956522);
 }
 .head.editing .name {
   display: none;
@@ -200,9 +202,61 @@ main {
   width: 50%;
   padding: 10px;
   font-weight: 600;
+  cursor: pointer;
 }
-.card-btn.follow {
+.card-btn:hover {
+  box-shadow: 0 0 2px #FA91CC;
+}
+.card-btn.wide {
   width: 100%;
+}
+
+.form-card {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 2rem;
+  max-width: 600px;
+  background-color: white;
+  border-radius: 5px;
+  border: solid 1px #FA91CC;
+}
+.form-card h2 {
+  margin-bottom: 1rem;
+}
+.form-card form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.form-card input {
+  margin-bottom: 0.8rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 5px;
+  border: solid 1px #dbdbdb;
+}
+.form-card .form-control {
+  width: 100%;
+  max-width: 400px;
+}
+.form-card .form-submit {
+  width: 100px;
+  border: solid 1px #FFCD54;
+  background-color: rgb(255, 242.2807017544, 211.5);
+  color: #FA91CC;
+  font-weight: 600;
+}
+.form-card .form-submit:hover {
+  box-shadow: 0 0 2px #FA91CC;
+}
+.form-card a {
+  color: #007bff;
+  text-decoration: none;
+}
+.form-card a:hover {
+  text-decoration: underline;
 }
 
 @media screen and (max-width: 1170px) {
@@ -248,7 +302,7 @@ main {
     display: none;
   }
   main {
-    min-height: calc(100vh - 100px);
+    min-height: 100vh;
     padding: 1rem;
     padding-top: calc(100px + 1rem);
   }

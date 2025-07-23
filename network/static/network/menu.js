@@ -21,5 +21,10 @@ function toggleMenu() {
 
 // Close menu when a link is clicked
 document.querySelector('#posts').addEventListener('click', () => toggleMenu());
-document.querySelector('#profile').addEventListener('click', () => toggleMenu());
-document.querySelector('#following').addEventListener('click', () => toggleMenu());
+if (document.querySelector('main').dataset.authenticated == 'True') {
+    document.querySelector('#profile').addEventListener('click', () => toggleMenu());
+    document.querySelector('#following').addEventListener('click', () => toggleMenu());
+} else {
+    document.querySelector('#login').addEventListener('click', () => toggleMenu());
+    document.querySelector('#register').addEventListener('click', () => toggleMenu());
+};

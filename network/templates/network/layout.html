@@ -35,26 +35,26 @@
                     <ul class="nav-list">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <button class="btn btn-link nav-link" id="profile" data-name="{{ user.display_name|default:user.username }}"><strong>Profile</strong></button>
+                            <button class="nav-link" id="profile" data-name="{{ user.display_name|default:user.username }}"><strong>Profile</strong></button>
                         </li>
                         <li class="nav-item">
-                            <button class="btn btn-link nav-link" id="posts"">All Posts</button>
+                            <button class="nav-link" id="posts"">All Posts</button>
                         </li>
                         <li class="nav-item">
-                            <button class="btn btn-link nav-link" id="following" href="">Following</button>
+                            <button class="nav-link" id="following" href="">Following</button>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
                         </li>
                     {% else %}
                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'index' %}" id="posts"">All Posts</a>
+                            <button class="nav-link" id="posts"">All Posts</button>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">Log In</a>
+                            <a class="nav-link" id="login">Log In</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                            <a class="nav-link" id="register">Register</a>
                         </li>
                     {% endif %}
                     </ul>
@@ -62,7 +62,11 @@
             </nav>
         </header>        
         
-        <main class="body">
+        {% if user.is_authenticated %}
+        <main class="body" data-authenticated="True" data-username="{{ user.username }}">
+        {% else %}
+        <main class="body" data-authenticated="False">
+        {% endif %}
             {% block body %}
             {% endblock %}
         </main>

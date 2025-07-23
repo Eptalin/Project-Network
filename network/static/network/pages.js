@@ -1,13 +1,28 @@
 document.addEventListener('DOMContentLoaded', function () {
     
-    // By default, load all posts
-    load_posts('all');
+    // Load the requested page
+    let path = window.location.pathname;
+    console.log(path);
+    if (path == '/login') {
+        login_view();
+    } else if (path == '/register') {
+        register_view();
+    } else if (path == '/following') {
+        feed_view('following')
+    } else {
+        feed_view('all');
+    }
     resizeAllItems();
     
     // Use buttons to toggle between views
-    document.querySelector('#posts').addEventListener('click', () => load_posts('all'));
-    document.querySelector('#profile').addEventListener('click', () => load_profile());
-    document.querySelector('#following').addEventListener('click', () => load_posts('following'));
+    document.querySelector('#posts').addEventListener('click', () => feed_view('all'));
+    if (document.querySelector('main').dataset.authenticated == 'True') {
+        document.querySelector('#profile').addEventListener('click', () => profile_view());
+        document.querySelector('#following').addEventListener('click', () => feed_view('following'));
+    } else {
+        document.querySelector('#login').addEventListener('click', () => login_view());
+        document.querySelector('#register').addEventListener('click', () => register_view());
+    };
 
     // Edit posts button
     document.querySelectorAll('.edit').forEach(button => {
@@ -21,38 +36,178 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-function load_profile() {
+function register_view() {
+    // Show register page and hide other views
+    document.querySelector('#feed-view').style.display = 'none';
+    document.querySelector('#login-view').style.display = 'none';
+    document.querySelector('#profile-view').style.display = 'none';
+    document.querySelector('#register-view').style.display = 'block';
+
+    // Show title
+    document.querySelector('#title').innerHTML =
+        ``;
+}
+
+
+function login_view() {
+    // Show login page and hide other views
+    document.querySelector('#feed-view').style.display = 'none';
+    document.querySelector('#profile-view').style.display = 'none';
+    document.querySelector('#register-view').style.display = 'none'; 
+    document.querySelector('#login-view').style.display = 'block';
+
+    // Show title
+    document.querySelector('#title').innerHTML =
+        ``;
+}
+
+
+function profile_view() {
 
     // Show profile view and hide other views
-    document.querySelector('#posts-view').style.display = 'none';
+    document.querySelector('#feed-view').style.display = 'none';
+    document.querySelector('#login-view').style.display = 'none';
+    document.querySelector('#register-view').style.display = 'none';
     document.querySelector('#profile-view').style.display = 'grid';
 
     // Show title
-    user = document.querySelector('#profile').dataset.name;
     document.querySelector('#title').innerHTML =
-        `${user}`;
+        `Profile`;
+    
+    // TODO: Fetch user's profile info
+
+    // TODO: Fetch user's posts
+
+    // Fit the new items to the masonry layout
+    resizeAllItems();
+
+}
+
+
+async function feed_view(feed) {
+    
+    // Show posts view and hide other views
+    document.querySelector('#profile-view').style.display = 'none';
+    document.querySelector('#login-view').style.display = 'none';
+    document.querySelector('#register-view').style.display = 'none';
+    document.querySelector('#feed-view').style.display = 'grid';
+
+    // Show the feed name
+    document.querySelector('#title').innerHTML = 
+        `Feed (${feed.charAt(0).toUpperCase() + feed.slice(1)})`;
+
+    // Reset body content: New post form or blank
+    if (feed == 'all' && document.querySelector('.body').dataset.authenticated == 'True') {
+        document.querySelector('#feed-view').innerHTML =
+            `<form class="item">` +
+            `<div class="content">` +
+            `<div class="desc">` +
+            `<textarea name="" id="" placeholder="What's on your mind?"></textarea>` +
+            `</div>` +
+            `<div class="engagement card-btn wide">` +
+            `<input type="submit" value="Submit Post">` +
+            `</div></div></form>`;
+    } else {
+        document.querySelector('#feed-view').innerHTML = '';
+    }
+    
+    // Fetch the appropriate page of posts as a promise
+    const posts = await fetch_posts(feed)
+    posts.forEach(post => {
+        document.querySelector('#feed-view').append(post);
+    });
 
     // Fit the new items to the masonry layout
     resizeAllItems();
 }
 
 
-function load_posts(feed) {
-    
-    // Show posts view and hide other views
-    document.querySelector('#profile-view').style.display = 'none';
-    document.querySelector('#posts-view').style.display = 'grid';
-
-    // Show the feed name
-    document.querySelector('#title').innerHTML = 
-        `Feed (${feed.charAt(0).toUpperCase() + feed.slice(1)})`;
-
-    
-    // Fetch the appropriate page of posts
+// TODO: FETCH PROFILE
 
 
-    // Fit the new items to the masonry layout
-    resizeAllItems();
+// FETCH POSTS
+function fetch_posts(feed) {
+    // Return the fetch so it's a promise that can be resolved
+    return fetch(`posts/${feed}`)
+    .then(response => response.json())
+    .then(data => {
+        // TEST: Log data to the console
+        console.log(data);
+        const user = document.querySelector('main').dataset.username;
+
+        // Create an empty array
+        let posts = [];
+
+        // Create an card for each post
+        data.forEach(post => {
+
+            const item = document.createElement('div');
+            item.classList.add('item');
+            item.dataset.id = post.id;
+
+            // Grab display name or username
+            let name;
+            if (post.display_name) {
+                name = post.display_name;
+            } else {
+                name = post.poster;
+            }
+
+            let body = post.body;
+            body = body.replace(/\r?\n/g, '<br>');
+
+            // Fill in the card template
+            item.innerHTML =
+                `<div class="content">` +
+                `<div class="head">` +
+                `<h3 class="name">${name}</h3>` +
+                `<div class="timestamp"><p>${post.timestamp}</p></div>` +
+                `</div>` +
+                `<div class="desc">` +
+                `<p>${body}</p>` +
+                `</div>` +
+                `<div class="engagement">` + 
+                `</div></div></div>`;
+
+            // Add Edit button for user's own posts, and Like button for others'
+            let likeLabel, likeIcon, likeEvent;
+            if (user == post.poster) {
+                const editBtn = document.createElement('div');
+                editBtn.classList.add("card-btn", "orig");
+                editBtn.innerHTML = `<p>Edit</p>`;
+                item.querySelector('.engagement').append(editBtn);
+                editBtn.onclick = (event) => edit_post(event);
+                likeLabel = `Likes: ${post.likes.length}`;
+                likeIcon = 'fa-heart';
+                likeEvent = null;
+            } else if (post.likes.includes(user)) {
+                likeLabel = `Liked ( ${post.likes.length} )`;
+                likeIcon = 'fa-heart';
+                likeEvent = () => like_post();
+            } else {
+                likeLabel = `Like ( ${post.likes.length} )`;
+                likeIcon = 'fa-heart-o';
+                likeEvent = () => like_post();
+            }
+            const likeBtn = document.createElement('div');
+            likeBtn.classList.add('card-btn', "orig");
+            likeBtn.innerHTML = `<p><i class="fa ${likeIcon}"></i> ${likeLabel}`;
+            item.querySelector('.engagement').append(likeBtn);
+            likeBtn.onclick = likeEvent;
+
+            posts.push(item);
+        })
+
+        return posts;
+        
+    })
+}
+
+
+// LIKE POSTS
+function like_post(post) {
+    // TODO: Send a PUT request to toggle the like status
+    //       Increment the like counter up/down
 }
 
 
@@ -99,7 +254,6 @@ function edit_post(event) {    // Diaplay the edit form within a post item
     // Set focus to the end of the textarea so users can begin typing
     textArea.focus();
     textArea.setSelectionRange(textArea.value.length, textArea.value.length);
-
 }
 
 
@@ -118,6 +272,7 @@ function cancel_edit(post) {
 }
 
 
+// TODO: PUSH EDITS TO SERVER
 function push_edit(post) {
     
     // Remove edit styling and restore normal item view
@@ -126,6 +281,8 @@ function push_edit(post) {
     // TODO: Push Edit to the server using a PUT request
     //       and GET the new body content from the server.
 
+    // Adjust the layout with the new content size
+    resizeAllItems();
 }
 
 
