@@ -114,7 +114,7 @@ main {
 .grid {
   display: grid;
   gap: 40px;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
   grid-auto-rows: 1px;
 }
 
@@ -124,6 +124,9 @@ main {
   border-radius: 5px;
   border: solid 1px #dbdbdb;
   width: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 .item:focus-within {
   outline: auto;
@@ -136,6 +139,9 @@ main {
   border-bottom: solid 3px #FFCD54;
   border-radius: 5px 5px 0 0;
   padding: 20px;
+}
+.head .name:hover {
+  cursor: pointer;
 }
 .head.editing {
   background: #FA91CC;
@@ -151,7 +157,7 @@ main {
 }
 
 .desc {
-  padding: 10px 10px 40px 10px;
+  padding: 10px 10px 35px 10px;
   line-height: 1.5;
 }
 .desc p, .desc br {
@@ -169,11 +175,18 @@ main {
   outline: none;
 }
 
+hr {
+  border: none;
+  border-bottom: solid 3px rgb(251.1086956522, 169.3913043478, 215.3086956522);
+  margin: 5px 0 10px 0;
+}
+
 .engagement {
   color: #FA91CC;
   background-color: rgb(255, 242.2807017544, 211.5);
   border-radius: 0 0 5px 5px;
   display: flex;
+  flex-direction: row-reverse;
   height: 40px;
   width: 100%;
   position: absolute;
@@ -305,5 +318,9 @@ main {
     min-height: 100vh;
     padding: 1rem;
     padding-top: calc(100px + 1rem);
+  }
+  .grid {
+    gap: 25px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
 }

@@ -21,5 +21,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("network.urls")),
     # Catch-all Route (to prevent issues when users copy & paste from the History API)
-    re_path(r'^.*$', network_views.index)
+    re_path(r'^(?!api/).*$', network_views.index)
 ]

@@ -9,25 +9,22 @@ document.addEventListener('DOMContentLoaded', function () {
         register_view();
     } else if (path == '/following') {
         feed_view('following')
+    } else if (path.startsWith('/user')) {
+        determine_profile(path);
     } else {
         feed_view('all');
     }
-    resizeAllItems();
     
     // Use buttons to toggle between views
     document.querySelector('#posts').addEventListener('click', () => feed_view('all'));
     if (document.querySelector('main').dataset.authenticated == 'True') {
-        document.querySelector('#profile').addEventListener('click', () => profile_view());
+        document.querySelector('#profile').addEventListener('click', () => 
+            profile_view(document.querySelector('.body').dataset.username));
         document.querySelector('#following').addEventListener('click', () => feed_view('following'));
     } else {
         document.querySelector('#login').addEventListener('click', () => login_view());
         document.querySelector('#register').addEventListener('click', () => register_view());
     };
-
-    // Edit posts button
-    document.querySelectorAll('.edit').forEach(button => {
-        button.onclick = (event) => edit_post(event)
-    });
 
     // Resize grid items on page resize
     window.addEventListener('resize', () => {
@@ -36,7 +33,14 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
+// SERVE REGISTER PAGE
 function register_view() {
+    // If user is signed in, redirect to the index page
+    if (document.querySelector('.body').dataset.authenticated == 'True') {
+        feed_view('all');
+        return;
+    }
+    
     // Show register page and hide other views
     document.querySelector('#feed-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
@@ -49,7 +53,15 @@ function register_view() {
 }
 
 
+// SERVE LOGIN PAGE
 function login_view() {
+    console.log(document.querySelector('.body').dataset.authenticated)
+    // If user is signed in, redirect to the index page
+    if (document.querySelector('.body').dataset.authenticated == 'True') {
+        feed_view('all');
+        return;
+    }
+    
     // Show login page and hide other views
     document.querySelector('#feed-view').style.display = 'none';
     document.querySelector('#profile-view').style.display = 'none';
@@ -62,7 +74,17 @@ function login_view() {
 }
 
 
-function profile_view() {
+// DETERMINE PROFILE TO PASS TO profile_view()
+function determine_profile(path) {
+    // The username will always be at index 2
+    let username = path.split('/')[2]
+    console.log(username);
+    profile_view(username);
+}
+
+
+// SERVE PROFILE PAGE
+async function profile_view(username) {
 
     // Show profile view and hide other views
     document.querySelector('#feed-view').style.display = 'none';
@@ -73,19 +95,111 @@ function profile_view() {
     // Show title
     document.querySelector('#title').innerHTML =
         `Profile`;
-    
-    // TODO: Fetch user's profile info
 
-    // TODO: Fetch user's posts
+    // Clear view for new page content
+    document.querySelector('#profile-view').innerHTML = '';
+
+    // Fetch user's profile info
+    let status;
+    await fetch(`/api/profile?username=${username}`)
+    .then(response => {
+        status = response.status;
+        return response.json()
+    })
+    .then(data => {
+        // Check for errors
+        if (!status >= 200 && !status < 300) {
+            // TODO: Handle Errors
+            console.log(data.error);
+        }
+
+        // Current user's data
+        const user = data.user;
+
+        // Select display name if it exists, else username
+        let name;
+        if (data.profile.display_name) {
+            name = data.profile.display_name;
+        } else {
+            name = data.profile.username;
+        }
+
+        // Format Bio, Following, Followers
+            let bio = data.profile.bio;
+            bio = bio.replace(/\r?\n/g, '<br>');
+            let following, followers;
+            if (data.profile.following.length == 1) {
+                following = 'user'
+            } else {
+                following = 'users'
+            }
+            if (data.profile.followers.length == 1) {
+                followers = 'user';
+            } else {
+                followers = 'users';
+            }
+
+        
+        // Create profile item
+        const profile = document.createElement('div');
+        profile.classList.add('item');
+        profile.innerHTML =
+            `<div class="content">` +
+            `<div class="head editing">` +
+            `<h3>${name}</h3>` +
+            `<div class="timestamp"><p>${data.profile.join_date}</p></div>` +
+            `</div>` +
+            `<div class="desc">` +
+            `<h4>About:</h4>` +
+            `<p>${bio}</p>` +
+            `<hr>` +
+            `<p><strong>Following:</strong> ${data.profile.following.length} ${following}.<br>` +
+            `<strong>Followers:</strong> ${data.profile.followers.length} ${followers}.</p>` +
+            `</div>` +
+            `<div class="engagement editing">` +
+            `</div></div></div>`;
+        document.querySelector('#profile-view').append(profile);
+
+        // Add Edit or Follow contextually
+        let btnLabel, btnIcon, btnEvent;
+        if (user.username == username) {
+            // Edit Button
+            btnLabel = 'Edit Profile';
+            btnIcon = null;
+            btnEvent = () => edit_profile();
+        } else if (user.following.includes(username)) {
+            // Following Button (Check Icon)
+            btnLabel = 'Following';
+            btnIcon = 'fa-check-circle'
+            btnEvent = () => follow_user();
+        } else {
+            // Follow Button (Hollow Icon)
+            btnLabel = 'Follow';
+            btnIcon = 'fa-circle-o';
+            btnEvent = () => follow_user();
+        }
+        const button = document.createElement('div');
+        button.classList.add('card-btn', 'wide');
+        button.innerHTML = `<p><i class="fa ${btnIcon}"></i> ${btnLabel}</p>`;
+        profile.querySelector('.engagement').append(button);
+        button.onclick = btnEvent;
+    })
+
+    // Fetch user's posts
+    const posts = await fetch_posts(`user?username=${username}`);
+    posts.forEach(post => {
+        document.querySelector('#profile-view').append(post);
+    });
 
     // Fit the new items to the masonry layout
     resizeAllItems();
-
+    fade_in();
 }
 
 
+// SERVE FEED PAGE
 async function feed_view(feed) {
-    
+    console.log('feed_view() called')
     // Show posts view and hide other views
     document.querySelector('#profile-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
@@ -99,14 +213,15 @@ async function feed_view(feed) {
     // Reset body content: New post form or blank
     if (feed == 'all' && document.querySelector('.body').dataset.authenticated == 'True') {
         document.querySelector('#feed-view').innerHTML =
-            `<form class="item">` +
+            `<form class="item" id="post-form">` +
             `<div class="content">` +
             `<div class="desc">` +
-            `<textarea name="" id="" placeholder="What's on your mind?"></textarea>` +
+            `<textarea name="" id="post-body" placeholder="What's on your mind?"></textarea>` +
             `</div>` +
             `<div class="engagement card-btn wide">` +
             `<input type="submit" value="Submit Post">` +
             `</div></div></form>`;
+        document.querySelector('#post-form').onsubmit = compose;
     } else {
         document.querySelector('#feed-view').innerHTML = '';
     }
@@ -117,23 +232,28 @@ async function feed_view(feed) {
         document.querySelector('#feed-view').append(post);
     });
 
-    // Fit the new items to the masonry layout
+    // Fit the new items to the masonry layout, then display them
     resizeAllItems();
+    fade_in();
 }
-
-
-// TODO: FETCH PROFILE
 
 
 // FETCH POSTS
 function fetch_posts(feed) {
     // Return the fetch so it's a promise that can be resolved
-    return fetch(`posts/${feed}`)
-    .then(response => response.json())
+    let status;
+    return fetch(`/api/posts/${feed}`)
+    .then(response => {
+        status = response.status;
+        return response.json()
+    })
     .then(data => {
-        // TEST: Log data to the console
-        console.log(data);
-        const user = document.querySelector('main').dataset.username;
+        // Check for errors
+        if (!status >= 200 && !status < 300) {
+            // TODO: Handle Errors
+            console.log(data.error);
+        }
+
 
         // Create an empty array
         let posts = [];
@@ -146,8 +266,11 @@ function fetch_posts(feed) {
             item.dataset.id = post.id;
 
             // Grab display name or username
+            const user = document.querySelector('.body').dataset.username;
             let name;
-            if (post.display_name) {
+            if ( user == post.poster) {
+                name = 'You:'
+            } else if (post.display_name) {
                 name = post.display_name;
             } else {
                 name = post.poster;
@@ -160,7 +283,7 @@ function fetch_posts(feed) {
             item.innerHTML =
                 `<div class="content">` +
                 `<div class="head">` +
-                `<h3 class="name">${name}</h3>` +
+                `<h3 class="name" data-username="${post.poster}">${name}</h3>` +
                 `<div class="timestamp"><p>${post.timestamp}</p></div>` +
                 `</div>` +
                 `<div class="desc">` +
@@ -168,15 +291,22 @@ function fetch_posts(feed) {
                 `</div>` +
                 `<div class="engagement">` + 
                 `</div></div></div>`;
+            
+            // Name is a link to the profile
+            item.querySelector('.name').addEventListener('click', () => profile_view(post.poster));
 
-            // Add Edit button for user's own posts, and Like button for others'
-            let likeLabel, likeIcon, likeEvent;
+            // Add Edit button for user's own posts
             if (user == post.poster) {
                 const editBtn = document.createElement('div');
                 editBtn.classList.add("card-btn", "orig");
                 editBtn.innerHTML = `<p>Edit</p>`;
-                item.querySelector('.engagement').append(editBtn);
+                item.querySelector('.engagement').prepend(editBtn);
                 editBtn.onclick = (event) => edit_post(event);
+            }
+
+            // Different Like button for different situations
+            let likeLabel, likeIcon, likeEvent;
+            if (user == post.poster || document.querySelector('.body').dataset.authenticated == 'False') {
                 likeLabel = `Likes: ${post.likes.length}`;
                 likeIcon = 'fa-heart';
                 likeEvent = null;
@@ -192,7 +322,7 @@ function fetch_posts(feed) {
             const likeBtn = document.createElement('div');
             likeBtn.classList.add('card-btn', "orig");
             likeBtn.innerHTML = `<p><i class="fa ${likeIcon}"></i> ${likeLabel}`;
-            item.querySelector('.engagement').append(likeBtn);
+            item.querySelector('.engagement').prepend(likeBtn);
             likeBtn.onclick = likeEvent;
 
             posts.push(item);
@@ -204,14 +334,43 @@ function fetch_posts(feed) {
 }
 
 
-// LIKE POSTS
+// COMPOSE NEW POSTS
+function compose(event) {
+    // Prevent form-submission from reloading the page
+    event.preventDefault()
+
+    // Send POST request to server
+    let status;
+    const csrftoken = getCookie('csrftoken');
+    fetch('/api/posts', {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrftoken},
+        mode: 'same-origin', // Do not send CSRF token to another domain.
+        body: JSON.stringify(document.querySelector('#post-body').value)
+    })
+    .then(response => {
+        status = response.status;
+        return response.json()
+    })
+    .then(data => {
+        if (!status >= 200 && !status < 300) {
+            // TODO: Handle Errors
+            console.log(data.error);            
+        }
+        // TODO: Success alert
+        feed_view('all');
+    })
+}
+
+
+// TODO: LIKE POSTS
 function like_post(post) {
     // TODO: Send a PUT request to toggle the like status
     //       Increment the like counter up/down
 }
 
 
-// EDIT POST CONTENT
+// CHANGE POST APPEARANCE TO EDIT FORM
 function edit_post(event) {    // Diaplay the edit form within a post item
     
     // Store the selected card and desc p DOM elements
@@ -244,9 +403,9 @@ function edit_post(event) {    // Diaplay the edit form within a post item
     const save = document.createElement('div');
     save.classList.add('card-btn', 'alt');
     save.innerHTML = '<p>Save</p>';
-    save.addEventListener('click', () => push_edit(post));
+    save.addEventListener('click', () => push_post_edit(post));
     const cancel = document.createElement('div');
-    cancel.addEventListener('click', () => cancel_edit(post));
+    cancel.addEventListener('click', () => cancel_post_edit(post));
     cancel.classList.add('card-btn', 'alt');
     cancel.innerHTML = '<p>Cancel</p>';
     post.querySelector('.engagement').append(save, cancel);
@@ -257,7 +416,8 @@ function edit_post(event) {    // Diaplay the edit form within a post item
 }
 
 
-function cancel_edit(post) {
+// RETURN POST TO NORMAL APPEARANCE
+function cancel_post_edit(post) {
 
     // Remove the editing styling
     post.querySelector('.head').classList.remove('editing');
@@ -272,17 +432,35 @@ function cancel_edit(post) {
 }
 
 
-// TODO: PUSH EDITS TO SERVER
-function push_edit(post) {
+// TODO: PUSH POST EDITS TO SERVER
+function push_post_edit(post) {
     
     // Remove edit styling and restore normal item view
-    cancel_edit(post)   
+    cancel_post_edit(post)   
     
     // TODO: Push Edit to the server using a PUT request
     //       and GET the new body content from the server.
 
     // Adjust the layout with the new content size
     resizeAllItems();
+}
+
+
+// TODO: EDIT PROFILE
+function edit_profile() {
+
+}
+
+
+// TODO: CANCEL PROFILE EDIT
+function cancel_profile_edit() {
+
+}
+
+
+// TODO: PUSH PROFILE EDITS TO SERVER
+function push_profile_edit() {
+
 }
 
 
@@ -309,4 +487,35 @@ function resizeAllItems() {    // Resize all of the body items
     items.forEach( (item) => {
         resizeGridItem(item);
     });
+}
+
+
+// FADE-IN ANIMATION
+function fade_in() {
+    const items = document.querySelectorAll('.item');
+
+    items.forEach( (item, index) => {
+        setTimeout( () => {
+            item.style.opacity = 1;
+            item.style.transform = 'translateY(0)';
+        }, index * 50);
+    })
+}
+
+
+// GET CSRF TOKEN (Taken from Django documentation)
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
 }

@@ -60,4 +60,9 @@
     padding: 1rem;
     padding-top: calc($header-height-sm + 1rem);
     }
+
+    .grid {
+        gap: 25px;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
 }

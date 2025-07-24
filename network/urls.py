@@ -10,7 +10,7 @@ urlpatterns = [
     path("register", views.register, name="register"),
 
     # API Routes
-    path("posts", views.post, name="post"),
-    path("posts/<str:feed>", views.feed, name="feed"),
-    path("profile/<str:username>", views.profile, name="profile"),
+    path("api/posts", views.post, name="post"),
+    path("api/posts/<str:feed>", views.feed, name="feed"),
+    path("api/profile", views.profile, name="profile"),
 ]

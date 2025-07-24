@@ -17,7 +17,19 @@ def index(request):
 # TODO: Add new posts to the database
 @login_required
 def post(request):
-    pass
+    
+    # Must be via POST method
+    if request.method != "POST":
+        return JsonResponse({"error": "POST reqeust required."}, status=400)
+    
+    # Create and save new post
+    post = Post(
+        poster=request.user,
+        body=json.loads(request.body)
+    )
+    post.save()
+
+    return JsonResponse({"message": "Posted!"}, status=201)
 
 
 # TODO: Send paginated posts as JSON
@@ -30,10 +42,10 @@ def feed(request, feed):
         posts = Post.objects.filter(poster__in=request.user.following.all())
     elif feed.startswith("user"):
         try:
-            username = feed.split("/")[1]
+            username = request.GET.get("username")
             user = User.objects.get(username=username)
             posts = Post.objects.filter(poster=user)
-        except User.DoesNotExist():
+        except User.DoesNotExist:
             return JsonResponse({"error": "User not found."}, status=400)
     else:
         return JsonResponse({"error": "Invalid feed"}, status=400)
@@ -47,13 +59,18 @@ def feed(request, feed):
     # page_obj = paginator.get_page(page_number)
 
 
-    return JsonResponse([post.serialize() for post in posts], safe=False)
+    return JsonResponse([post.serialize() for post in posts], status=200, safe=False)
 
 
 # TODO: Send user profile info as JSON
-@login_required
-def profile(reqeust):
-    pass
+def profile(request):
+    user = User.objects.get(username=request.user)
+    try:
+        username = request.GET.get("username")
+        profile = User.objects.get(username=username)
+    except User.DoesNotExist:
+        return JsonResponse({"error": "User not found."}, status=400)
+    return JsonResponse({'user': user.serialize(), 'profile': profile.serialize()}, status=200)
 
 
 def login_view(request):

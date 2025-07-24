@@ -13,10 +13,11 @@ class User(AbstractUser):
         return {
             "id": self.id,
             "username": self.username,
+            "display_name": self.display_name,
             "bio": self.bio,
             "following": [user.username for user in self.following.all()],
-            "join_date": self.join_date.strftime("%-d %b '%y"),
-            "posts": self.posts.all()
+            "followers": [user.username for user in self.followers.all()],
+            "join_date": self.join_date.strftime("%-d %b '%y")
         }
 
 
