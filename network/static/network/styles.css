@@ -164,7 +164,6 @@ main {
   margin-bottom: 10px;
 }
 .desc textarea {
-  min-height: 120px;
   width: 100%;
   border: none;
   resize: none;

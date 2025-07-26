@@ -261,9 +261,9 @@ function fetch_posts(feed) {
         // Create an card for each post
         data.forEach(post => {
 
-            const item = document.createElement('div');
+            const item = document.createElement('form');
             item.classList.add('item');
-            item.dataset.id = post.id;
+            item.id = post.id;
 
             // Grab display name or username
             const user = document.querySelector('.body').dataset.username;
@@ -281,9 +281,11 @@ function fetch_posts(feed) {
 
             // Fill in the card template
             item.innerHTML =
+                `<input type="hidden" name="id" value="${post.id}">` +
+                `<input type="hidden" name="poster" value="${post.poster}">` +
                 `<div class="content">` +
                 `<div class="head">` +
-                `<h3 class="name" data-username="${post.poster}">${name}</h3>` +
+                `<h3 class="name">${name}</h3>` +
                 `<div class="timestamp"><p>${post.timestamp}</p></div>` +
                 `</div>` +
                 `<div class="desc">` +
@@ -371,7 +373,7 @@ function like_post(post) {
 
 
 // CHANGE POST APPEARANCE TO EDIT FORM
-function edit_post(event) {    // Diaplay the edit form within a post item
+function edit_post(event) {    
     
     // Store the selected card and desc p DOM elements
     const post = event.target.closest('.item')
@@ -389,7 +391,8 @@ function edit_post(event) {    // Diaplay the edit form within a post item
     // Replace the post content with a textarea
     desc.querySelector('p').style.display = 'none';
     const textArea = document.createElement('textarea');
-    textArea.style.height = `${descHeight}px`;
+    textArea.style.height = `${descHeight + 10}px`;
+    textArea.name = 'body';
     textArea.innerHTML = `${descText}`;
     desc.append(textArea);
 
@@ -402,13 +405,15 @@ function edit_post(event) {    // Diaplay the edit form within a post item
     // Replace Edit & Like buttons with Save & Cancel buttons
     const save = document.createElement('div');
     save.classList.add('card-btn', 'alt');
-    save.innerHTML = '<p>Save</p>';
-    save.addEventListener('click', () => push_post_edit(post));
+    save.innerHTML = '<input type="submit" value="Save">';
     const cancel = document.createElement('div');
     cancel.addEventListener('click', () => cancel_post_edit(post));
     cancel.classList.add('card-btn', 'alt');
     cancel.innerHTML = '<p>Cancel</p>';
     post.querySelector('.engagement').append(save, cancel);
+
+    // Add event listener for form submission
+    post.onsubmit = (event) => push_post_edit(event, post);
 
     // Set focus to the end of the textarea so users can begin typing
     textArea.focus();
@@ -433,16 +438,44 @@ function cancel_post_edit(post) {
 
 
 // TODO: PUSH POST EDITS TO SERVER
-function push_post_edit(post) {
-    
-    // Remove edit styling and restore normal item view
-    cancel_post_edit(post)   
-    
-    // TODO: Push Edit to the server using a PUT request
-    //       and GET the new body content from the server.
+async function push_post_edit(event, post) {
+    event.preventDefault();
 
-    // Adjust the layout with the new content size
-    resizeAllItems();
+    // Grab the form
+    const form = event.target;
+
+    // TODO: Push Edit to the server using a PUT request
+    let status;
+    const csrftoken = getCookie('csrftoken');
+    await fetch(`/api/posts/${form.getAttribute('id')}`, {
+        method: 'PUT',
+        headers: {'X-CSRFToken': csrftoken},
+        mode: 'same-origin', // Do not send CSRF token to another domain.
+        body: JSON.stringify(form.querySelector('.desc > textarea').value)
+    })
+    .then(response => {
+        status = response.status;
+        return response.json()
+    })
+    .then(data => {
+        // Handle errors
+        if (!status >= 200 && !status < 300) {
+            console.log(data.error);
+            return
+        }
+
+        // Report Success
+        console.log(data.success);
+
+        // Remove edit styling and restore normal item view
+        let body = data.post.body;
+        body = body.replace(/\r?\n/g, '<br>');
+        post.querySelector('.desc > p').innerHTML = body;
+        cancel_post_edit(post)   
+        
+        // Adjust the layout with the new content size
+        resizeAllItems();
+    })
 }
 
 

@@ -14,7 +14,7 @@ def index(request):
     return render(request, "network/index.html")
 
 
-# TODO: Add new posts to the database
+# Add new posts to the database
 @login_required
 def post(request):
     
@@ -62,7 +62,7 @@ def feed(request, feed):
     return JsonResponse([post.serialize() for post in posts], status=200, safe=False)
 
 
-# TODO: Send user profile info as JSON
+# Send user profile info as JSON
 def profile(request):
     user = User.objects.get(username=request.user)
     try:
@@ -71,6 +71,28 @@ def profile(request):
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found."}, status=400)
     return JsonResponse({'user': user.serialize(), 'profile': profile.serialize()}, status=200)
+
+
+# Edit posts
+def edit(request, post_id):
+    if request.method != "PUT":
+        return JsonResponse({"error": "PUT request required."}, status=400)
+    
+    try: 
+        post = Post.objects.get(pk=post_id)
+    except:
+        return JsonResponse({"error": "Post not found."}, status=404)
+    
+    # Ensure the request user is the post owner
+    if request.user == post.poster:
+        post.body = json.loads(request.body)
+        post.edited = True
+        post.save()
+        return JsonResponse({"post": post.serialize(), "success": "Post updated."}, status=200)
+    
+    return JsonResponse({"error": "User unauthorised."}, status=403)
+    
+    
 
 
 def login_view(request):
