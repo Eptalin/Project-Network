@@ -72,22 +72,37 @@ def profile(request):
     return JsonResponse({'profile': profile.serialize()}, status=200)
 
 
-# Edit posts
+# Edit/Like posts
 def edit(request, post_id):
     if request.method != "PUT":
         return JsonResponse({"error": "PUT request required."}, status=400)
     
+    # Retrieve the post if it exists
     try: 
         post = Post.objects.get(pk=post_id)
     except:
         return JsonResponse({"error": "Post not found."}, status=404)
     
-    # Ensure the request user is the post owner
-    if request.user == post.poster:
-        post.body = json.loads(request.body)
+    data = json.loads(request.body)
+    # Edit -- Ensure the request user is the post owner
+    if request.user == post.poster and data.get("body") is not None:
+        post.body = data["body"]
         post.edited = True
         post.save()
         return JsonResponse({"post": post.serialize(), "success": "Post updated."}, status=200)
+    
+    # Like -- Add/Remove user from post's likes list
+    if data.get("like") is not None:
+        user = request.user
+        if user in post.likes.all():
+            post.likes.remove(user)
+            post.save()
+            message = 'Unliked post.'
+        else:
+            post.likes.add(user)
+            post.save()
+            message = 'Liked post.'
+        return JsonResponse({"post": post.serialize(), "success": message}, status=200)
     
     return JsonResponse({"error": "User unauthorised."}, status=403)
     

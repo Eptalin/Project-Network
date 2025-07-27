@@ -290,7 +290,7 @@ function fetch_posts(feed) {
 
             const item = document.createElement('form');
             item.classList.add('item');
-            item.id = post.id;
+            item.id = `post-${post.id}`;
 
             // Grab display name or username
             const user = document.querySelector('.body').dataset.username;
@@ -345,15 +345,15 @@ function fetch_posts(feed) {
             } else if (post.likes.includes(user)) {
                 likeLabel = `Liked ( ${post.likes.length} )`;
                 likeIcon = 'fa-heart';
-                likeEvent = () => like_post();
+                likeEvent = () => like_post(post.id);
             } else {
                 likeLabel = `Like ( ${post.likes.length} )`;
                 likeIcon = 'fa-heart-o';
-                likeEvent = () => like_post();
+                likeEvent = () => like_post(post.id);
             }
             const likeBtn = document.createElement('div');
-            likeBtn.classList.add('card-btn', "orig");
-            likeBtn.innerHTML = `<p><i class="fa ${likeIcon}"></i> ${likeLabel}`;
+            likeBtn.classList.add('card-btn', 'like-btn', 'orig');
+            likeBtn.innerHTML = `<p><i class="fa ${likeIcon}"></i> ${likeLabel}</p>`;
             item.querySelector('.engagement').prepend(likeBtn);
             likeBtn.onclick = likeEvent;
 
@@ -397,8 +397,41 @@ function compose(event) {
 
 // TODO: LIKE POSTS
 function like_post(post) {
-    // TODO: Send a PUT request to toggle the like status
-    //       Increment the like counter up/down
+    // Send a PUT request to add or remove user from post's likes
+    let status;
+    const csrftoken = getCookie('csrftoken');
+    fetch(`/api/posts/${post}`, {
+        method: 'PUT',
+        headers: {'X-CSRFToken': csrftoken},
+        mode: 'same-origin',
+        body: JSON.stringify({
+            like: true
+        })
+    })
+    .then(response => {
+        status = response.status;
+        return response.json()
+    })
+    .then(data => {
+        // Handle errors
+        if (!status >= 200 && !status < 300) {
+            console.log(data.error);
+            return
+        }
+
+        // Update like button
+        const element = document.querySelector(`#post-${post}`);
+        const button = element.querySelector('.like-btn');
+        const user = document.querySelector('.body').dataset.username;
+
+        if (data.post.likes.includes(user)) {
+            button.innerHTML =
+                `<p><i class="fa fa-heart"></i> Liked ( ${data.post.likes.length} )</p>`;
+        } else {
+            button.innerHTML =
+                `<p><i class="fa fa-heart-o"></i> Like ( ${data.post.likes.length} )</p>`;
+        }
+    })
 }
 
 
@@ -481,7 +514,9 @@ async function push_post_edit(event, post) {
         method: 'PUT',
         headers: {'X-CSRFToken': csrftoken},
         mode: 'same-origin', // Do not send CSRF token to another domain.
-        body: JSON.stringify(form.querySelector('.desc > textarea').value)
+        body: JSON.stringify({
+            body: form.querySelector('.desc > textarea').value
+        })
     })
     .then(response => {
         status = response.status;
