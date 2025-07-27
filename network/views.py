@@ -64,13 +64,12 @@ def feed(request, feed):
 
 # Send user profile info as JSON
 def profile(request):
-    user = User.objects.get(username=request.user)
     try:
         username = request.GET.get("username")
         profile = User.objects.get(username=username)
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found."}, status=400)
-    return JsonResponse({'user': user.serialize(), 'profile': profile.serialize()}, status=200)
+    return JsonResponse({'profile': profile.serialize()}, status=200)
 
 
 # Edit posts

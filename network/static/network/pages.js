@@ -1,29 +1,55 @@
 document.addEventListener('DOMContentLoaded', function () {
     
-    // Load the requested page
-    let path = window.location.pathname;
-    console.log(path);
-    if (path == '/login') {
-        login_view();
-    } else if (path == '/register') {
-        register_view();
-    } else if (path == '/following') {
-        feed_view('following')
-    } else if (path.startsWith('/user')) {
-        determine_profile(path);
-    } else {
-        feed_view('all');
+    // Declare variables for serving page content
+    let path;
+    let isPopstate;
+
+    // On page load, serve the requested page
+    path = window.location.pathname;
+    isPopstate = false;
+    directory(path, isPopstate);
+
+    // HISTORY API: On popstate, serve the requested page
+    window.onpopstate = (event) => {
+        path = event.state.path;
+        isPopstate = true;
+        directory(path, isPopstate);
     }
     
-    // Use buttons to toggle between views
-    document.querySelector('#posts').addEventListener('click', () => feed_view('all'));
+    // Use buttons to serve page content
+    document.querySelector('#posts').addEventListener('click', () => {
+        path = '/all';
+        isPopstate = false;
+        directory(path, isPopstate);
+    });
     if (document.querySelector('main').dataset.authenticated == 'True') {
-        document.querySelector('#profile').addEventListener('click', () => 
-            profile_view(document.querySelector('.body').dataset.username));
-        document.querySelector('#following').addEventListener('click', () => feed_view('following'));
+        document.querySelector('#profile').addEventListener('click', () => {
+            const username = document.querySelector('.body').dataset.username
+            const profilePath = `/user/${username}`;
+            isPopstate = false;
+            determine_profile(profilePath, isPopstate);
+        });
+        document.querySelector('#following').addEventListener('click', () => {
+            path = '/following';
+            isPopstate = false;
+            directory(path, isPopstate);
+        });
     } else {
-        document.querySelector('#login').addEventListener('click', () => login_view());
-        document.querySelector('#register').addEventListener('click', () => register_view());
+        document.querySelectorAll('.login').forEach(link => {
+            link.onclick = () => {
+                path = '/login';
+                isPopstate = false;
+                directory(path, isPopstate);
+            }
+        }); 
+            
+        document.querySelectorAll('.register').forEach(link => {
+            link.onclick = () => {
+                path = '/register';
+                isPopstate = false;
+                directory(path, isPopstate);
+            }
+        }); 
     };
 
     // Resize grid items on page resize
@@ -75,10 +101,11 @@ function login_view() {
 
 
 // DETERMINE PROFILE TO PASS TO profile_view()
-function determine_profile(path) {
+function determine_profile(path, isPopstate) {
     // The username will always be at index 2
     let username = path.split('/')[2]
     console.log(username);
+    if (isPopstate == false) {history.pushState({path: `/user/${username}`}, '', `/user/${username}`);}
     profile_view(username);
 }
 
@@ -114,7 +141,7 @@ async function profile_view(username) {
         }
 
         // Current user's data
-        const user = data.user;
+        const user = document.querySelector('.body').dataset.username;
 
         // Select display name if it exists, else username
         let name;
@@ -162,12 +189,12 @@ async function profile_view(username) {
 
         // Add Edit or Follow contextually
         let btnLabel, btnIcon, btnEvent;
-        if (user.username == username) {
+        if (user == username) {
             // Edit Button
             btnLabel = 'Edit Profile';
             btnIcon = null;
             btnEvent = () => edit_profile();
-        } else if (user.following.includes(username)) {
+        } else if (data.profile.following.includes(user)) {
             // Following Button (Check Icon)
             btnLabel = 'Following';
             btnIcon = 'fa-check-circle'
@@ -295,7 +322,10 @@ function fetch_posts(feed) {
                 `</div></div></div>`;
             
             // Name is a link to the profile
-            item.querySelector('.name').addEventListener('click', () => profile_view(post.poster));
+            item.querySelector('.name').addEventListener('click', () => {
+                history.pushState({path: `/user/${post.poster}`}, '', `/user/${post.poster}`);
+                profile_view(post.poster);
+            });
 
             // Add Edit button for user's own posts
             if (user == post.poster) {
@@ -437,7 +467,7 @@ function cancel_post_edit(post) {
 }
 
 
-// TODO: PUSH POST EDITS TO SERVER
+// PUSH POST EDITS TO SERVER
 async function push_post_edit(event, post) {
     event.preventDefault();
 
@@ -484,6 +514,11 @@ function edit_profile() {
 
 }
 
+// TODO: FOLLOW USERS
+function follow_user() {
+
+}
+
 
 // TODO: CANCEL PROFILE EDIT
 function cancel_profile_edit() {
@@ -494,6 +529,26 @@ function cancel_profile_edit() {
 // TODO: PUSH PROFILE EDITS TO SERVER
 function push_profile_edit() {
 
+}
+
+
+// DIRECT TO CORRECT PAGE
+function directory(path, isPopstate) {
+    if (path == '/login') {
+        if (isPopstate == false) {history.pushState({path: '/login'}, '', '/login');}
+        login_view();
+    } else if (path == '/register') {
+        if (isPopstate == false) {history.pushState({path: '/register'}, '', '/register');}
+        register_view();
+    } else if (path == '/following') {
+        if (isPopstate == false) {history.pushState({path: `/following`}, '', `/following`);}
+        feed_view('following')
+    } else if (path.startsWith('/user')) {
+        determine_profile(path, isPopstate);
+    } else {
+        if (isPopstate == false) {history.pushState({path: '/all'}, '', '/all');}
+        feed_view('all');
+    }
 }
 
 
