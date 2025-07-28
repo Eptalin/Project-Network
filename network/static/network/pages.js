@@ -128,7 +128,7 @@ async function profile_view(username) {
 
     // Fetch user's profile info
     let status;
-    await fetch(`/api/profile?username=${username}`)
+    await fetch(`/api/users?username=${username}`)
     .then(response => {
         status = response.status;
         return response.json()
@@ -168,8 +168,9 @@ async function profile_view(username) {
 
         
         // Create profile item
-        const profile = document.createElement('div');
+        const profile = document.createElement('form');
         profile.classList.add('item');
+        profile.id = `user-${data.profile.id}`;
         profile.innerHTML =
             `<div class="content">` +
             `<div class="head editing">` +
@@ -180,7 +181,8 @@ async function profile_view(username) {
             `<h4>About:</h4>` +
             `<p>${bio}</p>` +
             `<hr>` +
-            `<p><strong>Following:</strong> ${data.profile.following.length} ${following}.<br>` +
+            `<p class="follow">` +
+            `<strong>Following:</strong> ${data.profile.following.length} ${following}.<br>` +
             `<strong>Followers:</strong> ${data.profile.followers.length} ${followers}.</p>` +
             `</div>` +
             `<div class="engagement editing">` +
@@ -193,17 +195,17 @@ async function profile_view(username) {
             // Edit Button
             btnLabel = 'Edit Profile';
             btnIcon = null;
-            btnEvent = () => edit_profile();
-        } else if (data.profile.following.includes(user)) {
+            btnEvent = () => edit_profile(data.profile.id);
+        } else if (data.profile.followers.includes(user)) {
             // Following Button (Check Icon)
             btnLabel = 'Following';
             btnIcon = 'fa-check-circle'
-            btnEvent = () => follow_user();
+            btnEvent = () => follow_user(data.profile.id);
         } else {
             // Follow Button (Hollow Icon)
             btnLabel = 'Follow';
             btnIcon = 'fa-circle-o';
-            btnEvent = () => follow_user();
+            btnEvent = () => follow_user(data.profile.id);
         }
         const button = document.createElement('div');
         button.classList.add('card-btn', 'wide');
@@ -395,7 +397,7 @@ function compose(event) {
 }
 
 
-// TODO: LIKE POSTS
+// LIKE POSTS
 function like_post(post) {
     // Send a PUT request to add or remove user from post's likes
     let status;
@@ -435,7 +437,7 @@ function like_post(post) {
 }
 
 
-// CHANGE POST APPEARANCE TO EDIT FORM
+// CHANGE POST APPEARANCE INTO EDIT FORM
 function edit_post(event) {    
     
     // Store the selected card and desc p DOM elements
@@ -506,11 +508,13 @@ async function push_post_edit(event, post) {
 
     // Grab the form
     const form = event.target;
+    let id = form.getAttribute('id');
+    id = id.split('-')[1];
 
     // TODO: Push Edit to the server using a PUT request
     let status;
     const csrftoken = getCookie('csrftoken');
-    await fetch(`/api/posts/${form.getAttribute('id')}`, {
+    await fetch(`/api/posts/${id}`, {
         method: 'PUT',
         headers: {'X-CSRFToken': csrftoken},
         mode: 'same-origin', // Do not send CSRF token to another domain.
@@ -544,13 +548,67 @@ async function push_post_edit(event, post) {
 }
 
 
-// TODO: EDIT PROFILE
-function edit_profile() {
+// TODO: FOLLOW USERS
+function follow_user(user) {
+    let status;
+    const csrftoken = getCookie('csrftoken');
+    fetch(`/api/users/${user}`, {
+        method: 'PUT',
+        headers: {'X-CSRFToken': csrftoken},
+        mode: 'same-origin',
+        body: JSON.stringify({
+            action: 'follow'
+        })
+    })
+    .then(response => {
+        status = response.status;
+        return response = response.json()
+    })
+    .then(data => {
+        console.table(data);
 
+        // Handle errors
+        if (!status >= 200 && !status < 300) {
+            console.log(data.error);
+            return
+        }
+
+        // Update Follow Button and Follower Count
+        const element = document.querySelector(`#user-${data.profile.id}`);
+        const button = element.querySelector('.wide');
+        const user = document.querySelector('.body').dataset.username;
+
+        // Follow Button
+        if (data.profile.followers.includes(user)) {
+            button.innerHTML =
+                `<p><i class="fa fa-check-circle"></i> Following</p>`;
+        } else {
+            button.innerHTML =
+                `<p><i class="fa fa-circle-o"></i> Follow</p>`;
+        }
+
+        // Follower Count
+        let following, followers;
+        if (data.profile.following.length == 1) {
+            following = 'user'
+        } else {
+            following = 'users'
+        }
+        if (data.profile.followers.length == 1) {
+            followers = 'user';
+        } else {
+            followers = 'users';
+        }
+
+        element.querySelector('.follow').innerHTML =
+            `<strong>Following:</strong> ${data.profile.following.length} ${following}.<br>` +
+            `<strong>Followers:</strong> ${data.profile.followers.length} ${followers}.`;
+    })
 }
 
-// TODO: FOLLOW USERS
-function follow_user() {
+
+// TODO: EDIT PROFILE
+function edit_profile() {
 
 }
 

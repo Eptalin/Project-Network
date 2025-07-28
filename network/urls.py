@@ -13,5 +13,6 @@ urlpatterns = [
     path("api/posts", views.post, name="post"),
     path("api/posts/<int:post_id>", views.edit, name="edit"),
     path("api/posts/<str:feed>", views.feed, name="feed"),
-    path("api/profile", views.profile, name="profile"),
+    path("api/users", views.profile, name="profile"),
+    path("api/users/<int:user_id>", views.user, name="user"),
 ]

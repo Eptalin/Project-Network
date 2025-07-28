@@ -72,7 +72,44 @@ def profile(request):
     return JsonResponse({'profile': profile.serialize()}, status=200)
 
 
+# Edit / Follow Users
+@login_required
+def user(request, user_id):
+    if request.method != "PUT":
+        return JsonResponse({"error": "Request method must be PUT"}, status=403)
+
+    # Store the user and request in variables
+    data = json.loads(request.body)
+    user = request.user
+
+    print(f'DATA: {data}')
+    
+    # Add a profile to the users 'following' list
+    if data['action'] == "follow":
+        # Query for the requested profile
+        try:
+            profile = User.objects.get(pk=user_id)
+        except:
+            return JsonResponse({"error": "User not found."}, status=400)
+        
+        # Add/Remove the profile from the user's following list
+        if profile in user.following.all():
+            user.following.remove(profile)
+            user.save()
+            message = "Followed user."
+        else:
+            user.following.add(profile)
+            user.save()
+            message = "Unfollowed user."
+        return JsonResponse({"profile": profile.serialize(), "message": message}, status=200)
+    
+    # Error
+    return JsonResponse({"error": "Requests require an action property."}, status=403)
+            
+            
+
 # Edit/Like posts
+@login_required
 def edit(request, post_id):
     if request.method != "PUT":
         return JsonResponse({"error": "PUT request required."}, status=400)
