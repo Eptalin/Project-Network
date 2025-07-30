@@ -81,7 +81,6 @@ function register_view() {
 
 // SERVE LOGIN PAGE
 function login_view() {
-    console.log(document.querySelector('.body').dataset.authenticated)
     // If user is signed in, redirect to the index page
     if (document.querySelector('.body').dataset.authenticated == 'True') {
         feed_view('all');
@@ -104,7 +103,6 @@ function login_view() {
 function determine_profile(path, isPopstate) {
     // The username will always be at index 2
     let username = path.split('/')[2]
-    console.log(username);
     if (isPopstate == false) {history.pushState({path: `/user/${username}`}, '', `/user/${username}`);}
     profile_view(username);
 }
@@ -144,9 +142,10 @@ async function profile_view(username) {
         const user = document.querySelector('.body').dataset.username;
 
         // Select display name if it exists, else username
-        let name;
+        let name, display_name;
         if (data.profile.display_name) {
             name = data.profile.display_name;
+            display_name = data.profile.display_name;
         } else {
             name = data.profile.username;
         }
@@ -170,11 +169,13 @@ async function profile_view(username) {
         // Create profile item
         const profile = document.createElement('form');
         profile.classList.add('item');
+        profile.dataset.username = username;
+        profile.dataset.display_name = display_name;
         profile.id = `user-${data.profile.id}`;
         profile.innerHTML =
             `<div class="content">` +
-            `<div class="head editing">` +
-            `<h3>${name}</h3>` +
+            `<div class="head profile">` +
+            `<h3 class="name" id="nametag">${name}</h3>` +
             `<div class="timestamp"><p>${data.profile.join_date}</p></div>` +
             `</div>` +
             `<div class="desc">` +
@@ -185,13 +186,21 @@ async function profile_view(username) {
             `<strong>Following:</strong> ${data.profile.following.length} ${following}.<br>` +
             `<strong>Followers:</strong> ${data.profile.followers.length} ${followers}.</p>` +
             `</div>` +
-            `<div class="engagement editing">` +
+            `<div class="engagement profile">` +
             `</div></div></div>`;
         document.querySelector('#profile-view').append(profile);
 
         // Add Edit or Follow contextually
+        const button = document.createElement('div');
+        
         let btnLabel, btnIcon, btnEvent;
-        if (user == username) {
+        if (document.querySelector('.body').dataset.authenticated == 'False') {
+            // No Button
+            button.classList.add('unclickable');
+            btnLabel = '';
+            btnIcon = null;
+            btnEvent = null;
+        } else if (user == username) {
             // Edit Button
             btnLabel = 'Edit Profile';
             btnIcon = null;
@@ -207,8 +216,8 @@ async function profile_view(username) {
             btnIcon = 'fa-circle-o';
             btnEvent = () => follow_user(data.profile.id);
         }
-        const button = document.createElement('div');
-        button.classList.add('card-btn', 'wide');
+
+        button.classList.add('card-btn', 'wide', 'clickable');
         button.innerHTML = `<p><i class="fa ${btnIcon}"></i> ${btnLabel}</p>`;
         profile.querySelector('.engagement').append(button);
         button.onclick = btnEvent;
@@ -228,7 +237,6 @@ async function profile_view(username) {
 
 // SERVE FEED PAGE
 async function feed_view(feed) {
-    console.log('feed_view() called')
     // Show posts view and hide other views
     document.querySelector('#profile-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
@@ -247,7 +255,7 @@ async function feed_view(feed) {
             `<div class="desc">` +
             `<textarea name="" id="post-body" placeholder="What's on your mind?"></textarea>` +
             `</div>` +
-            `<div class="engagement card-btn wide">` +
+            `<div class="engagement card-btn wide clickable">` +
             `<input type="submit" value="Submit Post">` +
             `</div></div></form>`;
         document.querySelector('#post-form').onsubmit = compose;
@@ -305,6 +313,13 @@ function fetch_posts(feed) {
                 name = post.poster;
             }
 
+            // Contextually add the 'edited' icon
+            let edited = '';
+            if (post.edited == true) {
+                edited = `<i class="fa fa-pencil"></i>`;
+            }
+
+            // Format the body text
             let body = post.body;
             body = body.replace(/\r?\n/g, '<br>');
 
@@ -315,7 +330,7 @@ function fetch_posts(feed) {
                 `<div class="content">` +
                 `<div class="head">` +
                 `<h3 class="name">${name}</h3>` +
-                `<div class="timestamp"><p>${post.timestamp}</p></div>` +
+                `<div class="timestamp"><p>${edited} &nbsp ${post.timestamp}</p></div>` +
                 `</div>` +
                 `<div class="desc">` +
                 `<p>${body}</p>` +
@@ -332,29 +347,31 @@ function fetch_posts(feed) {
             // Add Edit button for user's own posts
             if (user == post.poster) {
                 const editBtn = document.createElement('div');
-                editBtn.classList.add("card-btn", "orig");
+                editBtn.classList.add("card-btn", "orig", "clickable");
                 editBtn.innerHTML = `<p>Edit</p>`;
                 item.querySelector('.engagement').prepend(editBtn);
                 editBtn.onclick = (event) => edit_post(event);
             }
 
             // Different Like button for different situations
-            let likeLabel, likeIcon, likeEvent;
+            let btnClass, likeLabel, likeIcon, likeEvent;
             if (user == post.poster || document.querySelector('.body').dataset.authenticated == 'False') {
                 likeLabel = `Likes: ${post.likes.length}`;
                 likeIcon = 'fa-heart';
                 likeEvent = null;
             } else if (post.likes.includes(user)) {
+                btnClass = 'clickable';
                 likeLabel = `Liked ( ${post.likes.length} )`;
                 likeIcon = 'fa-heart';
                 likeEvent = () => like_post(post.id);
             } else {
+                btnClass = 'clickable';
                 likeLabel = `Like ( ${post.likes.length} )`;
                 likeIcon = 'fa-heart-o';
                 likeEvent = () => like_post(post.id);
             }
             const likeBtn = document.createElement('div');
-            likeBtn.classList.add('card-btn', 'like-btn', 'orig');
+            likeBtn.classList.add('card-btn', 'like-btn', 'orig', btnClass);
             likeBtn.innerHTML = `<p><i class="fa ${likeIcon}"></i> ${likeLabel}</p>`;
             item.querySelector('.engagement').prepend(likeBtn);
             likeBtn.onclick = likeEvent;
@@ -437,7 +454,7 @@ function like_post(post) {
 }
 
 
-// CHANGE POST APPEARANCE INTO EDIT FORM
+// STYLE POST AS AN EDIT FORM
 function edit_post(event) {    
     
     // Store the selected card and desc p DOM elements
@@ -469,11 +486,11 @@ function edit_post(event) {
 
     // Replace Edit & Like buttons with Save & Cancel buttons
     const save = document.createElement('div');
-    save.classList.add('card-btn', 'alt');
+    save.classList.add('card-btn', 'alt', 'clickable');
     save.innerHTML = '<input type="submit" value="Save">';
     const cancel = document.createElement('div');
     cancel.addEventListener('click', () => cancel_post_edit(post));
-    cancel.classList.add('card-btn', 'alt');
+    cancel.classList.add('card-btn', 'alt', 'clickable');
     cancel.innerHTML = '<p>Cancel</p>';
     post.querySelector('.engagement').append(save, cancel);
 
@@ -483,6 +500,9 @@ function edit_post(event) {
     // Set focus to the end of the textarea so users can begin typing
     textArea.focus();
     textArea.setSelectionRange(textArea.value.length, textArea.value.length);
+
+    // Resize to fit content
+    resizeAllItems();
 }
 
 
@@ -499,6 +519,8 @@ function cancel_post_edit(post) {
     post.querySelector('.label').remove();
     post.querySelectorAll('.alt').forEach(element => element.remove());
 
+    // Resize items
+    resizeAllItems();
 }
 
 
@@ -536,19 +558,22 @@ async function push_post_edit(event, post) {
         // Report Success
         console.log(data.success);
 
-        // Remove edit styling and restore normal item view
+        // Update post with new body, and add 'edited' icon
         let body = data.post.body;
         body = body.replace(/\r?\n/g, '<br>');
         post.querySelector('.desc > p').innerHTML = body;
-        cancel_post_edit(post)   
+
+        post.querySelector('.timestamp').innerHTML =
+            `<p><i class="fa fa-pencil"></i> &nbsp ${data.post.timestamp}</p>`;
         
-        // Adjust the layout with the new content size
+        // Return to normal styling and fix the layout
+        cancel_post_edit(post);
         resizeAllItems();
     })
 }
 
 
-// TODO: FOLLOW USERS
+// FOLLOW USERS
 function follow_user(user) {
     let status;
     const csrftoken = getCookie('csrftoken');
@@ -607,22 +632,135 @@ function follow_user(user) {
 }
 
 
-// TODO: EDIT PROFILE
-function edit_profile() {
+// STYLE PROFILE AS AN EDIT FORM
+function edit_profile(profile_id) {
+    
+    // Store the selected card and desc p DOM elements
+    const profile = document.querySelector(`#user-${profile_id}`);
+    const desc = profile.querySelector('.desc');
 
-}
+    // Style the card for editing
+    profile.querySelector('.head').classList.add('editing');
+    profile.querySelector('.engagement').classList.add('editing');
+    profile.querySelector('hr').classList.add('editing');
 
+    // Grab the text and height from the profile for pre-fill data
+    const descHeight = desc.querySelector('p').offsetHeight;
+    let descText = desc.querySelector('p').innerHTML;
+    descText = descText.replaceAll('<br>', '\n');
 
-// TODO: CANCEL PROFILE EDIT
-function cancel_profile_edit() {
+    // Replace the profile content with a textarea
+    desc.querySelector('p').style.display = 'none';
+    const hr = desc.querySelector('hr');
+    const textArea = document.createElement('textarea');
+    textArea.style.height = `${descHeight + 10}px`;
+    textArea.name = 'body';
+    textArea.innerHTML = `${descText}`;
+    desc.insertBefore(textArea, hr);
 
+    // Add a Display Name field
+    const textFieldLabel = document.createElement('h4');
+    textFieldLabel.innerHTML ='Display Name: <span>(Optional)</span>';
+    const textField = document.createElement('input');
+    textField.type = 'text';
+    textField.placeholder = "(none)";
+    if (profile.dataset.display_name != "undefined") {
+        textField.value = profile.dataset.display_name;
+    }
+    desc.prepend(textFieldLabel, textField);
+
+    // Replace the username with 'Editing'
+    const label = document.createElement('h3');
+    label.classList.add('label');
+    label.innerHTML = 'Editing . . .'
+    profile.querySelector('.head').prepend(label);
+
+    // Replace Edit & Like buttons with Save & Cancel buttons
+    const save = document.createElement('div');
+    save.classList.add('card-btn', 'alt', 'clickable');
+    save.innerHTML = '<input type="submit" value="Save">';
+    const cancel = document.createElement('div');
+    cancel.addEventListener('click', () => {
+        profile.querySelector('hr').classList.remove('editing');
+        textField.remove();
+        textFieldLabel.remove();
+        cancel_post_edit(profile);
+    });
+    cancel.classList.add('card-btn', 'alt', 'clickable');
+    cancel.innerHTML = '<p>Cancel</p>';
+    profile.querySelector('.engagement').append(save, cancel);
+
+    // Add event listener for form submission
+    profile.onsubmit = (event) => push_profile_edit(event, profile);
+
+    // Set focus to the end of the textarea so users can begin typing
+    textArea.focus();
+    textArea.setSelectionRange(textArea.value.length, textArea.value.length);
+
+    // Resize to fit the screen better
+    resizeAllItems();
 }
 
 
 // TODO: PUSH PROFILE EDITS TO SERVER
-function push_profile_edit() {
+async function push_profile_edit(event, profile) {
+    event.preventDefault();
 
+    // Grab user ID from profile
+    let id = profile.getAttribute('id');
+    id = id.split('-')[1];
+
+    // TODO: Push Edit to the server using a PUT request
+    let status;
+    const csrftoken = getCookie('csrftoken');
+    await fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: {'X-CSRFToken': csrftoken},
+        mode: 'same-origin', // Do not send CSRF token to another domain.
+        body: JSON.stringify({
+            action: "edit_profile",
+            bio: profile.querySelector('.desc > textarea').value,
+            display_name: profile.querySelector('.desc > input').value
+        })
+    })
+    .then(response => {
+        status = response.status;
+        return response.json();
+    })
+    .then(data => {
+        // Handle errors
+        if (!status >= 200 && !status < 300) {
+            console.log(data.error);
+            return
+        }    
+
+        console.log(data);
+        
+        // Update bio with new content
+        let bio = data.profile.bio;
+        bio = bio.replace(/\r?\n/g, '<br>');
+        profile.querySelector('.desc > p').innerHTML = bio;
+
+        // Update profile dataset and name with username/display name
+        if (data.profile.display_name) {
+            profile.dataset.display_name = data.profile.display_name;
+            profile.querySelector('#nametag').innerHTML = data.profile.display_name;
+        } else {
+            profile.dataset.display_name = '';
+            profile.querySelector('#nametag').innerHTML = data.profile.username;
+        }
+
+        // Return to normal styling and fix the layout
+        profile.querySelector('hr').classList.remove('editing');
+        profile.querySelector('.desc > input').remove();
+        profile.querySelector('.desc > h4').remove();      
+        cancel_post_edit(profile);
+        resizeAllItems();
+    })
 }
+
+
+// TODO: ALERT POP-UP
 
 
 // DIRECT TO CORRECT PAGE

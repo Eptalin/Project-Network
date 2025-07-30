@@ -23,7 +23,7 @@ class User(AbstractUser):
 
 class Post(models.Model):
     poster = models.ForeignKey("User", on_delete=models.CASCADE, related_name="posts")
-    body = models.TextField(max_length=280)
+    body = models.TextField(max_length=280, blank=False)
     timestamp = models.DateTimeField(auto_now_add=True)
     likes = models.ManyToManyField("User", blank=True, related_name="liked_posts")
     edited = models.BooleanField(default=False)

@@ -3,13 +3,13 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+from django.http import JsonResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 
 from .models import User, Post
 
-
+# Serve the SPA
 def index(request):
     return render(request, "network/index.html")
 
@@ -22,10 +22,15 @@ def post(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST reqeust required."}, status=400)
     
+    # Ensure the body is not blank
+    body = json.loads(request.body)
+    if body == '':
+        return JsonResponse({"error": "Body content required."}, status=400)
+    
     # Create and save new post
     post = Post(
         poster=request.user,
-        body=json.loads(request.body)
+        body=body
     )
     post.save()
 
@@ -76,13 +81,18 @@ def profile(request):
 @login_required
 def user(request, user_id):
     if request.method != "PUT":
-        return JsonResponse({"error": "Request method must be PUT"}, status=403)
+        return JsonResponse({"error": "Request method must be PUT"}, status=400)
 
     # Store the user and request in variables
     data = json.loads(request.body)
     user = request.user
-
-    print(f'DATA: {data}')
+    
+    # Update a user's profile information
+    if data['action'] == "edit_profile":
+        user.bio = data['bio']
+        user.display_name = data['display_name']
+        user.save()
+        return JsonResponse({"profile": user.serialize(), "message": "Profile updated."}, status=200)
     
     # Add a profile to the users 'following' list
     if data['action'] == "follow":
@@ -104,7 +114,7 @@ def user(request, user_id):
         return JsonResponse({"profile": profile.serialize(), "message": message}, status=200)
     
     # Error
-    return JsonResponse({"error": "Requests require an action property."}, status=403)
+    return JsonResponse({"error": "Requests require an action property."}, status=400)
             
             
 
@@ -143,8 +153,6 @@ def edit(request, post_id):
     
     return JsonResponse({"error": "User unauthorised."}, status=403)
     
-    
-
 
 def login_view(request):
     if request.method == "POST":

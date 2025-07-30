@@ -1,6 +1,7 @@
 $primary-color: #FA91CC;
 $secondary-color: #FFCD54;
 $tertiary-color: #856583;
+$editing-color: #0d6efd;
 $border-color: #dbdbdb;
 
 $header-height: 135px; 
@@ -20,6 +21,11 @@ $main-margin: 30px;
 a, button {
     all: unset;
     cursor: pointer;
+}
+
+// ALERT
+#alert {
+    display: none;
 }
 
 
@@ -87,10 +93,6 @@ main {
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.4s ease, transform 0.4s ease;
-
-    &:focus-within {
-        outline: auto;
-    }
 }
 
 .head {
@@ -105,9 +107,20 @@ main {
         cursor: pointer;
     }
 
+    #nametag:hover {
+        cursor: auto;
+    }
+
+    &.profile {
+        background: $primary-color;
+        background: $primary-color;
+        border-bottom: solid 3px lighten($primary-color, 5);
+    }
+    
     &.editing {
-    background: $primary-color;
-    border-bottom: solid 3px lighten($primary-color, 5);
+        color: white;
+        background: $editing-color;
+        border-bottom: solid 3px lighten($editing-color, 15);
         .name {
             display: none;
         }
@@ -125,16 +138,19 @@ main {
     p, br {
         margin-bottom: 10px;
     }
-    textarea {
+    textarea, input {
         width: 100%;
-        border: none;
+        border: 1px solid $border-color;
         resize: none;
         line-height: 1.5;
-
-        &:focus {
-            border: none;
-            outline: none;
-        }
+        font-size: 1rem;
+    }
+    textarea {
+        min-height: 100px;
+    }
+    span {
+        opacity: .45;
+        font-size: .8rem;
     }
 }
 
@@ -142,6 +158,10 @@ hr {
     border: none;
     border-bottom: solid 3px lighten($primary-color, 5);
     margin: 5px 0 10px 0;
+
+    &.editing {
+        border-color: lighten($editing-color, 15);
+    }
 }
 
 .engagement {
@@ -162,10 +182,16 @@ hr {
         font-weight: 600;
         text-align: center;
     }
+    
+    &.profile {
+        color: white;
+        background-color: lighten($primary-color, 5);
+    }
+    
     &.editing {
         color: white;
-        background-color: lighten($primary-color,10);
-        .card-btn.orig {
+        background-color: lighten($editing-color,15);
+        .card-btn.orig, .card-btn.wide {
             display: none;
         }
     }
@@ -178,14 +204,20 @@ hr {
     width: 50%;
     padding: 10px;
     font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-        box-shadow: 0 0 2px $primary-color;
-    }
     
     &.wide {
         width: 100%;
+    }
+
+    &.clickable {
+        cursor: pointer;
+        &:hover {
+            font-size: 1.15rem;
+        }
+    }
+
+    &.unclickable {
+        cursor: auto;
     }
 }
 

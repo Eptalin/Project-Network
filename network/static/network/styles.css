@@ -69,6 +69,10 @@ a, button {
   cursor: pointer;
 }
 
+#alert {
+  display: none;
+}
+
 .topbar {
   position: fixed;
   z-index: 1;
@@ -128,9 +132,6 @@ main {
   transform: translateY(20px);
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
-.item:focus-within {
-  outline: auto;
-}
 
 .head {
   display: flex;
@@ -143,9 +144,18 @@ main {
 .head .name:hover {
   cursor: pointer;
 }
-.head.editing {
+.head #nametag:hover {
+  cursor: auto;
+}
+.head.profile {
+  background: #FA91CC;
   background: #FA91CC;
   border-bottom: solid 3px rgb(251.1086956522, 169.3913043478, 215.3086956522);
+}
+.head.editing {
+  color: white;
+  background: #0d6efd;
+  border-bottom: solid 3px rgb(88.8729508197, 155.4610655738, 253.6270491803);
 }
 .head.editing .name {
   display: none;
@@ -163,21 +173,28 @@ main {
 .desc p, .desc br {
   margin-bottom: 10px;
 }
-.desc textarea {
+.desc textarea, .desc input {
   width: 100%;
-  border: none;
+  border: 1px solid #dbdbdb;
   resize: none;
   line-height: 1.5;
+  font-size: 1rem;
 }
-.desc textarea:focus {
-  border: none;
-  outline: none;
+.desc textarea {
+  min-height: 100px;
+}
+.desc span {
+  opacity: 0.45;
+  font-size: 0.8rem;
 }
 
 hr {
   border: none;
   border-bottom: solid 3px rgb(251.1086956522, 169.3913043478, 215.3086956522);
   margin: 5px 0 10px 0;
+}
+hr.editing {
+  border-color: rgb(88.8729508197, 155.4610655738, 253.6270491803);
 }
 
 .engagement {
@@ -199,11 +216,15 @@ hr {
   font-weight: 600;
   text-align: center;
 }
+.engagement.profile {
+  color: white;
+  background-color: rgb(251.1086956522, 169.3913043478, 215.3086956522);
+}
 .engagement.editing {
   color: white;
-  background-color: rgb(252.2173913043, 193.7826086957, 226.6173913043);
+  background-color: rgb(88.8729508197, 155.4610655738, 253.6270491803);
 }
-.engagement.editing .card-btn.orig {
+.engagement.editing .card-btn.orig, .engagement.editing .card-btn.wide {
   display: none;
 }
 
@@ -214,13 +235,18 @@ hr {
   width: 50%;
   padding: 10px;
   font-weight: 600;
-  cursor: pointer;
-}
-.card-btn:hover {
-  box-shadow: 0 0 2px #FA91CC;
 }
 .card-btn.wide {
   width: 100%;
+}
+.card-btn.clickable {
+  cursor: pointer;
+}
+.card-btn.clickable:hover {
+  font-size: 1.15rem;
+}
+.card-btn.unclickable {
+  cursor: auto;
 }
 
 .form-card {
