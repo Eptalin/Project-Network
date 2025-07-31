@@ -110,7 +110,7 @@ function determine_profile(path, isPopstate) {
 
 // SERVE PROFILE PAGE
 async function profile_view(username) {
-
+    
     // Show profile view and hide other views
     document.querySelector('#feed-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
@@ -134,8 +134,9 @@ async function profile_view(username) {
     .then(data => {
         // Check for errors
         if (!status >= 200 && !status < 300) {
-            // TODO: Handle Errors
-            console.log(data.error);
+            // Handle Errors
+            show_alert(data.message, 'error');
+            return
         }
 
         // Current user's data
@@ -287,8 +288,9 @@ function fetch_posts(feed) {
     .then(data => {
         // Check for errors
         if (!status >= 200 && !status < 300) {
-            // TODO: Handle Errors
-            console.log(data.error);
+            // Handle Errors
+            show_alert(data.message, 'error');
+            return
         }
 
 
@@ -405,10 +407,14 @@ function compose(event) {
     })
     .then(data => {
         if (!status >= 200 && !status < 300) {
-            // TODO: Handle Errors
-            console.log(data.error);            
+            // Handle Errors
+            show_alert(data.message, 'error');
+            return
         }
-        // TODO: Success alert
+
+        // Success alert
+        show_alert(data.message, 'success');
+
         feed_view('all');
     })
 }
@@ -434,7 +440,7 @@ function like_post(post) {
     .then(data => {
         // Handle errors
         if (!status >= 200 && !status < 300) {
-            console.log(data.error);
+            show_alert(data.message, 'error');
             return
         }
 
@@ -533,7 +539,7 @@ async function push_post_edit(event, post) {
     let id = form.getAttribute('id');
     id = id.split('-')[1];
 
-    // TODO: Push Edit to the server using a PUT request
+    // Push Edit to the server using a PUT request
     let status;
     const csrftoken = getCookie('csrftoken');
     await fetch(`/api/posts/${id}`, {
@@ -551,12 +557,12 @@ async function push_post_edit(event, post) {
     .then(data => {
         // Handle errors
         if (!status >= 200 && !status < 300) {
-            console.log(data.error);
+            show_alert(data.message, 'error');
             return
         }
 
         // Report Success
-        console.log(data.success);
+        show_alert(data.message, 'success');
 
         // Update post with new body, and add 'edited' icon
         let body = data.post.body;
@@ -590,11 +596,9 @@ function follow_user(user) {
         return response = response.json()
     })
     .then(data => {
-        console.table(data);
-
         // Handle errors
         if (!status >= 200 && !status < 300) {
-            console.log(data.error);
+            show_alert(data.message, 'error');
             return
         }
 
@@ -702,7 +706,7 @@ function edit_profile(profile_id) {
 }
 
 
-// TODO: PUSH PROFILE EDITS TO SERVER
+// PUSH PROFILE EDITS TO SERVER
 async function push_profile_edit(event, profile) {
     event.preventDefault();
 
@@ -710,7 +714,7 @@ async function push_profile_edit(event, profile) {
     let id = profile.getAttribute('id');
     id = id.split('-')[1];
 
-    // TODO: Push Edit to the server using a PUT request
+    // Push Edit to the server using a PUT request
     let status;
     const csrftoken = getCookie('csrftoken');
     await fetch(`/api/users/${id}`, {
@@ -730,11 +734,11 @@ async function push_profile_edit(event, profile) {
     .then(data => {
         // Handle errors
         if (!status >= 200 && !status < 300) {
-            console.log(data.error);
+            show_alert(data.message, 'error');
             return
         }    
 
-        console.log(data);
+        show_alert(data.message, 'success');
         
         // Update bio with new content
         let bio = data.profile.bio;
@@ -760,7 +764,17 @@ async function push_profile_edit(event, profile) {
 }
 
 
-// TODO: ALERT POP-UP
+// ALERT POP-UP
+function show_alert(message, status) {
+    // Select the alert and reset its position just in case
+    alert = document.querySelector('#alert');
+    alert.classList.remove('popup', 'success', 'error');
+    void alert.offsetWidth;
+    
+    // Insert message and display alert
+    alert.innerHTML = message;
+    alert.classList.add('popup', status);    
+}
 
 
 // DIRECT TO CORRECT PAGE

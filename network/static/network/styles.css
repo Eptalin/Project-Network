@@ -1,3 +1,17 @@
+@keyframes popup {
+  0% {
+    transform: translateY(-100%);
+  }
+  10% {
+    transform: translateY(0);
+  }
+  85% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
 .menu-btn {
   display: flex;
   flex-direction: column;
@@ -70,7 +84,32 @@ a, button {
 }
 
 #alert {
-  display: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 50px;
+  padding: 1rem;
+  border-radius: 0 0 5px 5px;
+  font-size: 1.2rem;
+  transform: translateY(-100%);
+}
+#alert.popup {
+  animation: popup 3.5s ease-in-out forwards;
+}
+#alert.error {
+  background: rgb(248, 215, 218);
+  border: 1px solid rgb(245, 198, 203);
+  color: rgb(114, 28, 36);
+}
+#alert.success {
+  background: rgb(212, 237, 218);
+  border: 1px solid rgb(195, 230, 203);
+  color: rgb(21, 87, 36);
 }
 
 .topbar {

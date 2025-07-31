@@ -1,13 +1,4 @@
-$primary-color: #FA91CC;
-$secondary-color: #FFCD54;
-$tertiary-color: #856583;
-$editing-color: #0d6efd;
-$border-color: #dbdbdb;
-
-$header-height: 135px; 
-$header-height-sm: 100px; 
-$main-margin: 30px;
-
+@import 'utilities';
 @import 'menu';
 
 
@@ -25,7 +16,35 @@ a, button {
 
 // ALERT
 #alert {
-    display: none;
+    // display: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 50px;
+    padding: 1rem;
+    border-radius: 0 0 5px 5px;
+    font-size: 1.2rem;
+    transform: translateY(-100%);
+
+    &.popup {
+        animation: popup 3.5s ease-in-out forwards;
+    }
+    
+    &.error {
+        background: rgb(248, 215, 218);
+        border: 1px solid rgb(245, 198, 203);
+        color: rgb(114, 28, 36);
+    }
+    &.success {
+        background: rgb(212, 237, 218);
+        border: 1px solid rgb(195, 230, 203);
+        color: rgb(21, 87, 36);
+    }
 }
 
 

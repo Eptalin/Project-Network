@@ -20,12 +20,12 @@ def post(request):
     
     # Must be via POST method
     if request.method != "POST":
-        return JsonResponse({"error": "POST reqeust required."}, status=400)
+        return JsonResponse({"message": "POST reqeust required."}, status=400)
     
     # Ensure the body is not blank
     body = json.loads(request.body)
     if body == '':
-        return JsonResponse({"error": "Body content required."}, status=400)
+        return JsonResponse({"message": "Body content required."}, status=400)
     
     # Create and save new post
     post = Post(
@@ -51,9 +51,9 @@ def feed(request, feed):
             user = User.objects.get(username=username)
             posts = Post.objects.filter(poster=user)
         except User.DoesNotExist:
-            return JsonResponse({"error": "User not found."}, status=400)
+            return JsonResponse({"message": "User not found."}, status=400)
     else:
-        return JsonResponse({"error": "Invalid feed"}, status=400)
+        return JsonResponse({"message": "Invalid feed"}, status=400)
     
     # Return posts in reverse chronological order:
     posts = posts.order_by("-timestamp").all()
@@ -73,7 +73,7 @@ def profile(request):
         username = request.GET.get("username")
         profile = User.objects.get(username=username)
     except User.DoesNotExist:
-        return JsonResponse({"error": "User not found."}, status=400)
+        return JsonResponse({"message": "User not found."}, status=400)
     return JsonResponse({'profile': profile.serialize()}, status=200)
 
 
@@ -81,7 +81,7 @@ def profile(request):
 @login_required
 def user(request, user_id):
     if request.method != "PUT":
-        return JsonResponse({"error": "Request method must be PUT"}, status=400)
+        return JsonResponse({"message": "Request method must be PUT"}, status=400)
 
     # Store the user and request in variables
     data = json.loads(request.body)
@@ -92,7 +92,7 @@ def user(request, user_id):
         user.bio = data['bio']
         user.display_name = data['display_name']
         user.save()
-        return JsonResponse({"profile": user.serialize(), "message": "Profile updated."}, status=200)
+        return JsonResponse({"profile": user.serialize(), "message": "Profile updated successfully."}, status=200)
     
     # Add a profile to the users 'following' list
     if data['action'] == "follow":
@@ -100,7 +100,7 @@ def user(request, user_id):
         try:
             profile = User.objects.get(pk=user_id)
         except:
-            return JsonResponse({"error": "User not found."}, status=400)
+            return JsonResponse({"message": "User not found."}, status=400)
         
         # Add/Remove the profile from the user's following list
         if profile in user.following.all():
@@ -114,21 +114,20 @@ def user(request, user_id):
         return JsonResponse({"profile": profile.serialize(), "message": message}, status=200)
     
     # Error
-    return JsonResponse({"error": "Requests require an action property."}, status=400)
+    return JsonResponse({"message": "Requests require an action property."}, status=400)
             
             
-
 # Edit/Like posts
 @login_required
 def edit(request, post_id):
     if request.method != "PUT":
-        return JsonResponse({"error": "PUT request required."}, status=400)
+        return JsonResponse({"message": "PUT request required."}, status=400)
     
     # Retrieve the post if it exists
     try: 
         post = Post.objects.get(pk=post_id)
     except:
-        return JsonResponse({"error": "Post not found."}, status=404)
+        return JsonResponse({"message": "Post not found."}, status=404)
     
     data = json.loads(request.body)
     # Edit -- Ensure the request user is the post owner
@@ -136,7 +135,7 @@ def edit(request, post_id):
         post.body = data["body"]
         post.edited = True
         post.save()
-        return JsonResponse({"post": post.serialize(), "success": "Post updated."}, status=200)
+        return JsonResponse({"post": post.serialize(), "message": "Post updated successfully."}, status=200)
     
     # Like -- Add/Remove user from post's likes list
     if data.get("like") is not None:
@@ -149,9 +148,9 @@ def edit(request, post_id):
             post.likes.add(user)
             post.save()
             message = 'Liked post.'
-        return JsonResponse({"post": post.serialize(), "success": message}, status=200)
+        return JsonResponse({"post": post.serialize(), "message": message}, status=200)
     
-    return JsonResponse({"error": "User unauthorised."}, status=403)
+    return JsonResponse({"message": "User unauthorised."}, status=403)
     
 
 def login_view(request):

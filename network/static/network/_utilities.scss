@@ -1,0 +1,29 @@
+$primary-color: #FA91CC;
+$secondary-color: #FFCD54;
+$tertiary-color: #856583;
+$editing-color: #0d6efd;
+$border-color: #dbdbdb;
+
+$header-height: 135px; 
+$header-height-sm: 100px; 
+$main-margin: 30px;
+
+@keyframes popup {
+    0% {
+        transform: translateY(-100%);
+    }
+
+    10% {
+        transform: translateY(0);
+    }
+
+    85% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(-100%);
+    }
+
+
+}
