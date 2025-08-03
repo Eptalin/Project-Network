@@ -19,19 +19,22 @@ document.addEventListener('DOMContentLoaded', function () {
     // Use buttons to serve page content
     document.querySelector('#posts').addEventListener('click', () => {
         path = '/all';
-        isPopstate = false;
+        isPopstate = true;
+        history.pushState({path: '/all'}, '', '/all');
         directory(path, isPopstate);
     });
     if (document.querySelector('main').dataset.authenticated == 'True') {
         document.querySelector('#profile').addEventListener('click', () => {
             const username = document.querySelector('.body').dataset.username
             const profilePath = `/user/${username}`;
-            isPopstate = false;
+            isPopstate = true;
+            history.pushState({path: `/user/${username}`}, '', `/user/${username}`);
             determine_profile(profilePath, isPopstate);
         });
         document.querySelector('#following').addEventListener('click', () => {
             path = '/following';
-            isPopstate = false;
+            isPopstate = true;
+            history.pushState({path: '/following'}, '', '/following');
             directory(path, isPopstate);
         });
     } else {
@@ -41,8 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 isPopstate = false;
                 directory(path, isPopstate);
             }
-        }); 
-            
+        });     
         document.querySelectorAll('.register').forEach(link => {
             link.onclick = () => {
                 path = '/register';
@@ -66,6 +68,10 @@ function register_view() {
         feed_view('all');
         return;
     }
+
+    // Disable pagination
+    document.querySelector('#pagination').style.display = 'none';
+    document.querySelector('main').style.minHeight = '100vh';
     
     // Show register page and hide other views
     document.querySelector('#feed-view').style.display = 'none';
@@ -86,6 +92,10 @@ function login_view() {
         feed_view('all');
         return;
     }
+
+    // Disable pagination
+    document.querySelector('#pagination').style.display = 'none';
+    document.querySelector('main').style.minHeight = '100vh';
     
     // Show login page and hide other views
     document.querySelector('#feed-view').style.display = 'none';
@@ -103,19 +113,32 @@ function login_view() {
 function determine_profile(path, isPopstate) {
     // The username will always be at index 2
     let username = path.split('/')[2]
-    if (isPopstate == false) {history.pushState({path: `/user/${username}`}, '', `/user/${username}`);}
-    profile_view(username);
+    if (window.location.search.startsWith('?page=')) {
+        let page = window.location.search;
+        if (isPopstate == false) {history.pushState({path: `/user/${username + page}`}, '', `/user/${username + page}`)}
+        page = page.split('?')[1];
+        profile_view(username + '&' + page);
+    } else {
+        if (isPopstate == false) {history.pushState({path: `/user/${username}`}, '', `/user/${username}`);}
+        profile_view(username);
+    }
 }
 
 
 // SERVE PROFILE PAGE
 async function profile_view(username) {
     
+    // Eable pagination
+    document.querySelector('#pagination').style.display = 'flex';
+    document.querySelector('main').style.minHeight = 'calc(100vh - 40px)';    
+    
     // Show profile view and hide other views
     document.querySelector('#feed-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
     document.querySelector('#register-view').style.display = 'none';
     document.querySelector('#profile-view').style.display = 'grid';
+    document.querySelectorAll('.lr-button').forEach(element => {element.style.display = 'flex'});
+    document.querySelector('.label').style.display = 'flex';
 
     // Show title
     document.querySelector('#title').innerHTML =
@@ -238,6 +261,11 @@ async function profile_view(username) {
 
 // SERVE FEED PAGE
 async function feed_view(feed) {
+    
+    // Eable pagination
+    document.querySelector('#pagination').style.display = 'flex';
+    document.querySelector('main').style.minHeight = 'calc(100vh - 40px)';     
+    
     // Show posts view and hide other views
     document.querySelector('#profile-view').style.display = 'none';
     document.querySelector('#login-view').style.display = 'none';
@@ -245,11 +273,14 @@ async function feed_view(feed) {
     document.querySelector('#feed-view').style.display = 'grid';
 
     // Show the feed name
-    document.querySelector('#title').innerHTML = 
-        `Feed (${feed.charAt(0).toUpperCase() + feed.slice(1)})`;
+    if (feed.startsWith('all')) {
+        document.querySelector('#title').innerHTML = 'All';
+    } else if (feed.startsWith('following')) {
+        document.querySelector('#title').innerHTML = 'Following';
+    }
 
     // Reset body content: New post form or blank
-    if (feed == 'all' && document.querySelector('.body').dataset.authenticated == 'True') {
+    if (feed.startsWith('all') && document.querySelector('.body').dataset.authenticated == 'True') {
         document.querySelector('#feed-view').innerHTML =
             `<form class="item" id="post-form">` +
             `<div class="content">` +
@@ -293,12 +324,14 @@ function fetch_posts(feed) {
             return
         }
 
+        // Set the pagination UI
+        pagination(data.current_page, data.max_page);
 
         // Create an empty array
         let posts = [];
 
         // Create an card for each post
-        data.forEach(post => {
+        data.posts.forEach(post => {
 
             const item = document.createElement('form');
             item.classList.add('item');
@@ -415,7 +448,10 @@ function compose(event) {
         // Success alert
         show_alert(data.message, 'success');
 
-        feed_view('all');
+        path = '/all';
+        isPopstate = true;
+        history.pushState({path: '/all'}, '', '/all');
+        directory(path, isPopstate);
     })
 }
 
@@ -779,21 +815,129 @@ function show_alert(message, status) {
 
 // DIRECT TO CORRECT PAGE
 function directory(path, isPopstate) {
+    
+    // Login & Register Pages
     if (path == '/login') {
         if (isPopstate == false) {history.pushState({path: '/login'}, '', '/login');}
         login_view();
     } else if (path == '/register') {
         if (isPopstate == false) {history.pushState({path: '/register'}, '', '/register');}
         register_view();
-    } else if (path == '/following') {
-        if (isPopstate == false) {history.pushState({path: `/following`}, '', `/following`);}
-        feed_view('following')
-    } else if (path.startsWith('/user')) {
+    } 
+    
+    // Pages with posts may take a 'page' search
+    else if (path.startsWith('/user')) {
         determine_profile(path, isPopstate);
-    } else {
-        if (isPopstate == false) {history.pushState({path: '/all'}, '', '/all');}
-        feed_view('all');
+    } 
+    else if (path.startsWith('/following')) {
+        if (window.location.search.startsWith('?page=')) {
+            page = window.location.search;
+            if (isPopstate == false) {history.pushState({path: `/following${page}`}, '', `/following${page}`)}
+            feed_view(`following${page}`);
+        } else {
+            if (isPopstate == false) {history.pushState({path: `/following`}, '', `/following`);}
+            feed_view('following')
+        }
+    } 
+    else {
+        if (window.location.search.startsWith('?page=')) {
+            page = window.location.search;
+            if (isPopstate == false) {history.pushState({path: `/all${page}`}, '', `/all${page}`)}
+            feed_view(`all${page}`);
+        } else {
+            if (isPopstate == false) {history.pushState({path: '/all'}, '', '/all');}
+            feed_view('all');
+        }
     }
+}
+
+
+// PAGINATION
+function pagination(current, max) {
+    
+    const paginator = document.querySelector('#pagination');
+    const previous_btn = paginator.querySelector('.left');
+    const next_btn = paginator.querySelector('.right')
+
+    // Reset the class list for the buttons
+    paginator.querySelectorAll('.lr-btn').forEach( button => {
+        if (button.classList.contains('end')) {
+            button.classList.remove('end');
+        };
+    });
+
+    // Set label text
+    paginator.querySelector('.label').innerHTML =
+        `Page ${current} of ${max}`;
+
+    // Remove old onclick event handlers
+    previous_btn.onclick = () => {};
+    next_btn.onclick = () => {};
+
+    const path = window.location.pathname;
+    let page;
+
+    // Previous button
+    if (current == 1) {
+        // Disable button if on the first page
+        previous_btn.classList.add('end');
+    } else {
+        // Add new event listener
+        previous_btn.onclick = () => {
+            // Set the page search query
+            page = `?page=${current - 1}`;
+            
+            // Profile page
+            if (path.startsWith('/user')) {
+                const username = path.split('/')[2]
+                history.pushState({path: `/user/${username + page}`}, '', `/user/${username + page}`)
+                page = page.split('?')[1];
+                profile_view(username + '&' + page);
+            } 
+            // Following feed
+            else if (path.startsWith('/following')) {
+                history.pushState({path: `/following${page}`}, '', `/following${page}`)
+                feed_view(`following${page}`);
+            } 
+            // All feed
+            else if (path.startsWith('/all')) {
+                history.pushState({path: `/all${page}`}, '', `/all${page}`)
+                feed_view(`all${page}`);
+            }
+        };
+    }
+    
+    // Next button
+    if (current == max) {
+        // Disable button if on the last page
+        next_btn.classList.add('end');
+    } else {
+        // Add new event listener
+        next_btn.onclick = () => {
+            // Set the page search query
+            const number = parseInt(current) + 1;
+            page = `?page=${number}`;
+            
+            // Profile page
+            if (path.startsWith('/user')) {
+                const username = path.split('/')[2]
+                history.pushState({path: `/user/${username + page}`}, '', `/user/${username + page}`)
+                page = page.split('?')[1];
+                profile_view(username + '&' + page);
+            } 
+            // Following feed
+            else if (path.startsWith('/following')) {
+                history.pushState({path: `/following${page}`}, '', `/following${page}`)
+                feed_view(`following${page}`);
+            } 
+            // All feed
+            else if (path.startsWith('/all')) {
+                history.pushState({path: `/all${page}`}, '', `/all${page}`)
+                feed_view(`all${page}`);
+            }
+        };
+    }
+    
 }
 
 

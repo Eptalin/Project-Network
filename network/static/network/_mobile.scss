@@ -43,6 +43,10 @@
         padding: 30px;
         padding-top: calc($header-height-sm + 30px);
     }
+
+    #pagination {
+        margin-left: 0;
+    }
 }
 
 

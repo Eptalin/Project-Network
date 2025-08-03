@@ -1,6 +1,7 @@
 import json
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core import serializers
 from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.http import JsonResponse, HttpResponseRedirect
@@ -37,34 +38,40 @@ def post(request):
     return JsonResponse({"message": "Posted!"}, status=201)
 
 
-# TODO: Send paginated posts as JSON
+# Send paginated posts as JSON
 def feed(request, feed):
     
     # Filter posts based on feed:
     if feed == "all":
-        posts = Post.objects.all()
+        input_posts = Post.objects.all()
     elif feed == "following":
-        posts = Post.objects.filter(poster__in=request.user.following.all())
+        input_posts = Post.objects.filter(poster__in=request.user.following.all())
     elif feed.startswith("user"):
         try:
             username = request.GET.get("username")
             user = User.objects.get(username=username)
-            posts = Post.objects.filter(poster=user)
+            input_posts = Post.objects.filter(poster=user)
         except User.DoesNotExist:
             return JsonResponse({"message": "User not found."}, status=400)
     else:
         return JsonResponse({"message": "Invalid feed"}, status=400)
     
     # Return posts in reverse chronological order:
-    posts = posts.order_by("-timestamp").all()
+    input_posts = input_posts.order_by("-timestamp").all()
 
-    # Paginate posts into groups of 10
-    # paginator = Paginator(posts, 10)
-    # page_number = request.GET.get("page")
-    # page_obj = paginator.get_page(page_number)
+    # Paginate posts into groups of 10 and grab the requested page
+    paginator = Paginator(input_posts, 10)
+    page_number = request.GET.get("page") or 1
+    page_obj = paginator.get_page(page_number)
 
+    # Get the maximum page number
+    max_page = paginator.num_pages
 
-    return JsonResponse([post.serialize() for post in posts], status=200, safe=False)
+    # Create dictionary to return
+    page = {"current_page": page_number, "max_page": max_page, "posts": [post.serialize() for post in page_obj.object_list]}
+
+    return JsonResponse(page, status=200, safe=False)
+
 
 
 # Send user profile info as JSON
