@@ -141,8 +141,15 @@ async function profile_view(username) {
     document.querySelector('.label').style.display = 'flex';
 
     // Show title
-    document.querySelector('#title').innerHTML =
-        `Profile`;
+    if (window.location.search.startsWith('?page=')) {
+        const title_page = window.location.search.split('=')[1];
+        document.querySelector('#title').innerHTML =
+            `Profile &nbsp <span>Pg.${title_page}</span>`;
+    } else {
+        document.querySelector('#title').innerHTML =
+            `Profile`;
+    }
+    
 
     // Clear view for new page content
     document.querySelector('#profile-view').innerHTML = '';
@@ -200,7 +207,7 @@ async function profile_view(username) {
             `<div class="content">` +
             `<div class="head profile">` +
             `<h3 class="name" id="nametag">${name}</h3>` +
-            `<div class="timestamp"><p>${data.profile.join_date}</p></div>` +
+            `<div class="timestamp"><p>Joined ${data.profile.join_date}</p></div>` +
             `</div>` +
             `<div class="desc">` +
             `<h4>About:</h4>` +
@@ -274,9 +281,21 @@ async function feed_view(feed) {
 
     // Show the feed name
     if (feed.startsWith('all')) {
-        document.querySelector('#title').innerHTML = 'All';
+        if (window.location.search.startsWith('?page=')) {
+            const title_page = window.location.search.split('=')[1];
+            document.querySelector('#title').innerHTML =
+                `All &nbsp <span>Pg.${title_page}</span>`;
+        } else {
+            document.querySelector('#title').innerHTML = 'All';
+        }
     } else if (feed.startsWith('following')) {
-        document.querySelector('#title').innerHTML = 'Following';
+        if (window.location.search.startsWith('?page=')) {
+            const title_page = window.location.search.split('=')[1];
+            document.querySelector('#title').innerHTML =
+                `Following &nbsp <span>Pg.${title_page}</span>`;
+        } else {
+            document.querySelector('#title').innerHTML = 'Following';
+        }
     }
 
     // Reset body content: New post form or blank
